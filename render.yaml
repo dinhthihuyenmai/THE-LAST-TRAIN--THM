@@ -1,0 +1,11 @@
+# Render Blueprint: trang tĩnh, dùng luôn bản web đã xuất sẵn trong thư mục web/
+services:
+  - type: web
+    name: the-last-train
+    runtime: static
+    buildCommand: echo "ban web da xuat san"
+    staticPublishPath: ./web
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
