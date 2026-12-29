@@ -7,6 +7,8 @@ const META := {
 	"yuki": [70, 1712, 472.0],
 	"shiro": [86, 1675, 458.0],
 	"dao": [99, 1757, 472.0],
+	"hong": [6, 1530, 476.0],
+	"hy": [10, 1640, 476.0],
 	"bach": [12, 1530, 478.0],
 	"kuchi": [56, 1770, 466.0],
 }
@@ -29,6 +31,10 @@ var _mask: Array[Sprite2D] = []  # miệng, khẩu trang đã tuột, khẩu tra
 var _tex := {}
 var _blink := 0.0
 var _shut := 0.0
+var _mood := ""
+var _paper: Sprite2D   # lá bùa đang dán trên trán
+var _glow: Sprite2D
+var _pulse: Tween
 var _phase := randf() * TAU
 
 func setup(p_id: String, monster: bool, p_clues: Array) -> void:
@@ -44,7 +50,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	var k: float = height / (m[1] - m[0])
 	var size: Vector2 = _tex.idle.get_size()
 	_mat.shader = load("res://assets/shaders/girl_2d.gdshader")
-	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"kuchi": 0.3, "dao": 0.3, "bach": 0.3}.get(id, 1.0))
+	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3}.get(id, 1.0))
 	_mat.set_shader_parameter("seed", _phase)
 	_mat.set_shader_parameter("aspect", size.x / size.y)
 	_mat.set_shader_parameter("center", 0.505 if size.x > 1000 else 0.53)
@@ -62,7 +68,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(body)
 	_blink = randf_range(1.0, 3.0)
-	_mat.set_shader_parameter("one_side", 1.0 if id == "kuchi" else 0.0)
+	_mat.set_shader_parameter("one_side", 1.0 if id in ["kuchi", "hong"] else 0.0)
 	if id == "kuchi":
 		_prepare_mask()
 
@@ -157,7 +163,8 @@ func nod() -> void:
 	await _slide("bow", 0.5, 0.0, 0.6)
 
 ## Lá bùa bay tới dán lên trán, cả người cứng đờ
-func seal() -> void:
+## hold: giữ nguyên cho tới khi gọi unseal()
+func seal(hold := false) -> void:
 	var paper := Sprite2D.new()
 	paper.texture = load("res://assets/characters/talisman.png")
 	paper.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -189,23 +196,61 @@ func seal() -> void:
 	t.tween_property(paper, "scale", Vector2.ONE * 0.1 * k, 0.45)
 	await t.finished
 	_set_param("stop_at", fmod(Time.get_ticks_msec() * 0.001, 60.0))
-	var cold := body.modulate
 	body.modulate = Color(0.78, 0.8, 1.0)
-	var p := create_tween().set_loops(6)
-	p.tween_property(glow, "modulate:a", 1.0, 0.25)
-	p.tween_property(glow, "modulate:a", 0.55, 0.25)
+	_paper = paper
+	_glow = glow
+	_pulse = create_tween().set_loops()
+	_pulse.tween_property(glow, "modulate:a", 1.0, 0.25)
+	_pulse.tween_property(glow, "modulate:a", 0.55, 0.25)
+	if hold:
+		return
 	await get_tree().create_timer(GameData.SEAL_TIME).timeout
-	# Lá bùa cháy hết, quái vật cử động lại
-	p.kill()
+	await unseal()
+
+## Lá bùa cháy hết, quái vật cử động lại
+func unseal() -> void:
+	_pulse.kill()
 	var b := create_tween().set_parallel()
-	b.tween_property(paper, "modulate", Color(0.25, 0.06, 0.02, 0.0), 0.7)
-	b.tween_property(paper, "position:y", at.y - 22.0 * k, 0.7)
-	b.tween_property(glow, "modulate", Color(1.0, 0.35, 0.1, 0.0), 0.7)
+	b.tween_property(_paper, "modulate", Color(0.25, 0.06, 0.02, 0.0), 0.7)
+	b.tween_property(_paper, "position:y", _paper.position.y - 22.0, 0.7)
+	b.tween_property(_glow, "modulate", Color(1.0, 0.35, 0.1, 0.0), 0.7)
 	await b.finished
-	paper.queue_free()
-	glow.queue_free()
-	body.modulate = cold
+	_paper.queue_free()
+	_glow.queue_free()
+	body.modulate = Color(0.94, 0.93, 1.0)
 	_set_param("stop_at", -1.0)
+
+## Trúng nhát chém: giật lùi, vết thương đỏ rực trên người
+## cut: có để lại vết chém không
+func wounded(cut_open := true) -> void:
+	var cut := Slash.new()
+	cut.from = Vector2(62, -height * 0.74)
+	cut.to = Vector2(-58, -height * 0.5)
+	cut.bend = 10.0
+	cut.width = 9.0
+	if cut_open:
+		add_child(cut)
+		cut.play(0.12, false)
+	else:
+		cut.free()
+	var was := body.modulate
+	body.modulate = Color(2.2, 0.9, 0.9)
+	var t := create_tween()
+	t.tween_property(body, "position", Vector2(-16, 5), 0.07)
+	t.tween_property(body, "position", Vector2(10, 0), 0.09)
+	t.tween_property(body, "position", Vector2.ZERO, 0.16)
+	t.parallel().tween_property(body, "modulate", was, 0.5)
+	await t.finished
+
+## Bị đánh bật: cơ thể cong vặn rồi tan vào bóng đêm
+func banish() -> void:
+	if is_instance_valid(_paper):
+		unseal()
+	_slide("contort", 0.0, 0.7, 1.4)
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_property(self, "scale", scale * 0.8, 1.6)
+	t.tween_property(self, "modulate", Color(0.35, 0.05, 0.12, 0.0), 1.6)
+	await t.finished
 
 ## Đứng cúi mặt cho tới khi người chơi nhìn về phía mình
 func bow_down() -> void:
@@ -228,6 +273,19 @@ func wink() -> void:
 	await get_tree().create_timer(1.1).timeout
 	if not revealed:
 		stop_smiling(0.15)
+
+## Đổi sang một biểu cảm khác: "" là bình thường, "smile", "cry"...
+func express(mood: String, time := 0.35) -> void:
+	if mood == _mood and smiling == (mood != ""):
+		return
+	if smiling:
+		smiling = false
+		await _slide("smile", 1.0, 0.0, time)
+	_mood = mood
+	if mood != "":
+		_mat.set_shader_parameter("tex3", load("res://assets/characters/%s/%s.png" % [id, mood]))
+		smiling = true
+		await _slide("smile", 0.0, 1.0, time)
 
 func stop_smiling(time := 0.4) -> void:
 	if smiling:

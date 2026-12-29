@@ -15,7 +15,10 @@ var stare := 0.0
 var stare_line := 0
 var skill := ""     # kỹ năng Thanh Dao dùng ở ga này: warn, seal, hoặc không có
 var warned := false
+var sure := false   # vào bằng lối riêng: cú phối hợp chắc chắn xảy ra
+var charm := false  # đang giữ bùa Hồng Hỷ
 var ended_in := "dawn"  # cảnh trời sáng ở đoạn kết, theo vùng đất vừa đi qua
+signal chosen(i: int)  # câu trả lời trong phần hỏi đáp trên tàu
 var talk_id := 0  # tăng lên để hủy câu thoại đang chờ
 
 func _ready() -> void:
@@ -24,7 +27,7 @@ func _ready() -> void:
 	add_child(view)
 	add_child(hud)
 	hud.action.connect(_on_action)
-	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime"]:
+	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime", "slash"]:
 		var p := AudioStreamPlayer.new()
 		var st: AudioStreamWAV = load("res://assets/sounds/%s.wav" % n)
 		if n in ["train", "ambient", "heart"]:
@@ -34,16 +37,17 @@ func _ready() -> void:
 		add_child(p)
 		sounds[n] = p
 	ride.speed = 9.0
-	hud.show_card("The Last Train", "Chuyến tàu cuối cùng\n\nĐưa đúng người lên tàu... hoặc đối mặt với cơn ác mộng.", "Bấm để bắt đầu", 0.5)
+	hud.show_card("The Last Train", "Chuyến tàu cuối cùng\n\nĐưa đúng người lên tàu... hoặc đối mặt với cơn ác mộng.", "Bấm để bắt đầu", 0.5, true)
 
 func _on_action(a: String) -> void:
 	match phase:
 		"title":
-			if a == "card":
+			if a in ["card", "more"]:
 				sounds.ambient.play()
 				sounds.train.play()
 				hud.hide_card()
 				_debug_start()
+				_shortcut(a == "more")
 				_travel()
 		"over":
 			if a == "card":
@@ -58,15 +62,22 @@ func _on_action(a: String) -> void:
 				view.visible = true
 				_arrive()
 		"end":
-			if a == "card":
+			if a in ["card", "more"]:
 				ride.clear_people()
 				ride.show_scene("car")
 				aboard.clear()
+				_set_charm(false)
 				stop = 0
 				left_behind = 0
+				_shortcut(a == "more")
 				hud.hide_card()
 				sounds.ambient.volume_db = 0.0
 				_travel()
+		"quiz":
+			if a.begins_with("answer"):
+				phase = "result"
+				hud.answers.visible = false
+				chosen.emit(int(a.right(1)))
 		"observe":
 			match a:
 				"wide":
@@ -79,6 +90,17 @@ func _on_action(a: String) -> void:
 				"one": _open([picked])
 				"all": _open(girls.filter(func(g): return g.state == "waiting"))
 				"none": _leave()
+
+func _shortcut(on: bool) -> void:
+	sure = on
+	if not on:
+		return
+	for i in GameData.STOPS.size():
+		if GameData.SHORTCUT_GIRL in GameData.STOPS[i].girls:
+			stop = i
+	for id in GameData.SHORTCUT_ABOARD:
+		aboard.append(id)
+		ride.add_passenger(id)
 
 # --- Tàu chạy -------------------------------------------------------------
 
@@ -138,6 +160,8 @@ func _ride_line() -> String:
 		return "Tàu lại chạy tiếp. Toa tàu vẫn trống trơn, chỉ có tiếng bánh sắt."
 	if aboard[-1] == "dao":
 		return "Tàu lại chạy tiếp. Thanh Dao đứng lặng dưới ánh đèn, tay vẫn cầm kiếm."
+	if aboard[-1] == "hong":
+		return "Tàu lại chạy tiếp. Diệp Hồng lặng lẽ nhìn ra màn đêm, tay không rời thanh kiếm."
 	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
 
 func _arrive() -> void:
@@ -168,6 +192,8 @@ func _spawn_girls() -> void:
 			c = ["shadow", "wind", "whistle"]
 		elif ids[i] == "kuchi":
 			c = ["cold", "mask", "beauty"]
+		elif ids[i] == "hy":
+			c = ["bride", "waiting", "face"]
 		elif ids[i] == "bach":
 			c = ["forgot", "fox", "red_eyes"]
 		g.setup(ids[i], roles[i], c)
@@ -206,6 +232,8 @@ func _begin_observe() -> void:
 	if "dao" in aboard and girls.any(func(g): return g.is_monster):
 		if randf() < GameData.DAO_CHANCE:
 			skill = GameData.DAO_SKILLS.pick_random()
+		if sure and "hong" in aboard:
+			skill = "seal"
 		if OS.is_debug_build() and OS.has_feature("web"):
 			skill = _debug_param("skill") if _debug_param("skill") else skill
 	_warn(3.2)
@@ -242,8 +270,10 @@ func _talk() -> void:
 	hud.buttons.talk.visible = false
 	hud.buttons.wide.visible = false
 	g.raise_head()
-	if g.id == "dao":
+	if g.id in ["dao", "hong"]:
 		g.stop_smiling()
+	if g.id == "hy":
+		g.express("")
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
 	if t.has("ask"):
@@ -270,6 +300,8 @@ func _answer(i: int) -> void:
 	if c.size() > 2:
 		if g.id == "bach":
 			g.wink()
+		elif c[2] is String:
+			g.express(c[2])
 		else:
 			g.smile()
 	g.turn = (g.turn + 1) % list.size()
@@ -277,8 +309,17 @@ func _answer(i: int) -> void:
 	hud.buttons.talk.visible = true
 	hud.buttons.wide.visible = true
 	_warn(3.0)
+	if list[(g.turn - 1 + list.size()) % list.size()].has("clue"):
+		_notice(list[(g.turn - 1 + list.size()) % list.size()].clue)
 	if g.turn == 0 and GameData.CLOSING.has(g.id):
 		_closing(g)
+
+## Điều người chơi nhận ra, hiện sau câu trả lời một lúc
+func _notice(text: String) -> void:
+	var mine := talk_id
+	await _wait(4.0)
+	if mine == talk_id and phase == "observe":
+		hud.say("Manh mối", text)
 
 ## Sau lượt cuối, cô ấy xin lên tàu; bấm nút khác thì câu đang chờ bị hủy
 func _closing(g: Girl) -> void:
@@ -305,6 +346,9 @@ func _open(list: Array) -> void:
 		if g.id == "kuchi":
 			await _kuchi_aboard(g)
 			return
+		if g.id == "hy":
+			await _hy_aboard(g)
+			return
 		if g.is_monster:
 			await _attack(g)
 			return
@@ -323,30 +367,7 @@ func _open(list: Array) -> void:
 
 ## Cô gái đeo khẩu trang bước vào toa, đứng trước mặt người chơi rồi tháo khẩu trang
 func _kuchi_aboard(g: Girl) -> void:
-	sounds.heart.stop()
-	hud.say("", "Cô bước vào toa...")
-	g.set_focus(true)
-	var t := create_tween().set_parallel()
-	t.tween_property(g, "scale", Vector2(1.5, 1.5), 1.1)
-	t.tween_property(g, "position:y", 860.0, 1.1)
-	t.tween_property(g, "modulate:a", 0.0, 0.35).set_delay(0.8)
-	await t.finished
-	sounds.door.play()
-	await view.move_door(false)
-	await hud.fade(1.0, 0.4)
-	view.visible = false
-	ride.show_scene("car")
-	ride.visible = true
-	ride.speed = 2.0
-	var k := ride.welcome(g.id)
-	k.clues = g.clues
-	sounds.train.volume_db = -30
-	sounds.train.play()
-	create_tween().tween_property(sounds.train, "volume_db", -8.0, 4.0)
-	create_tween().tween_property(ride, "speed", 12.0, 6.0)
-	hud.say("", "Cửa đóng lại. Tàu bắt đầu lăn bánh.")
-	await hud.fade(0.0, 0.6)
-	await _wait(0.8)
+	var k: Girl = await _step_inside(g)
 	await create_tween().tween_property(ride, "near", 1.0, 2.6).set_trans(Tween.TRANS_SINE).finished
 	var who: String = GameData.NAMES[g.id]
 	var lines: Array = GameData.KUCHI_ABOARD
@@ -389,6 +410,34 @@ func _kuchi_aboard(g: Girl) -> void:
 	await create_tween().tween_property(ride, "near", 3.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).finished
 	await _scare(k)
 
+## Cô ấy bước vào toa, cửa đóng, cảnh chuyển vào trong toa tàu
+func _step_inside(g: Girl) -> Girl:
+	sounds.heart.stop()
+	hud.say("", "Cô bước vào toa...")
+	g.set_focus(true)
+	var t := create_tween().set_parallel()
+	t.tween_property(g, "scale", Vector2(1.5, 1.5), 1.1)
+	t.tween_property(g, "position:y", 860.0, 1.1)
+	t.tween_property(g, "modulate:a", 0.0, 0.35).set_delay(0.8)
+	await t.finished
+	sounds.door.play()
+	await view.move_door(false)
+	await hud.fade(1.0, 0.4)
+	view.visible = false
+	ride.show_scene("car")
+	ride.visible = true
+	ride.speed = 2.0
+	var k := ride.welcome(g.id)
+	k.clues = g.clues
+	sounds.train.volume_db = -30
+	sounds.train.play()
+	create_tween().tween_property(sounds.train, "volume_db", -8.0, 4.0)
+	create_tween().tween_property(ride, "speed", 12.0, 6.0)
+	hud.say("", "Cửa đóng lại. Tàu bắt đầu lăn bánh.")
+	await hud.fade(0.0, 0.6)
+	await _wait(0.8)
+	return k
+
 ## Lá bùa của Thanh Dao giữ quái vật bất động vài giây, rồi cháy hết
 func _try_seal(g: Girl) -> void:
 	if skill != "seal":
@@ -405,9 +454,17 @@ func _wait(t: float) -> void:
 
 func _board(g: Girl) -> void:
 	g.state = "aboard"
-	hud.say(GameData.REAL_NAMES[g.id], "“%s”" % GameData.BOARD_LINES[g.id])
-	sounds.chime.play()
 	g.set_focus(true)
+	sounds.chime.play()
+	var lines: Array = GameData.BOARD_LINES[g.id]
+	if g.id == "hong":
+		g.stop_smiling()
+	for i in lines.size():
+		if i > 0:
+			await _wait(2.6)
+		hud.say(GameData.REAL_NAMES[g.id], "“%s”" % lines[i])
+	if g.id == "hong":
+		await _wait(1.6)
 	if g.id == "dao":
 		g.smile(0.4)
 		await _wait(2.6)
@@ -436,6 +493,9 @@ func _leave() -> void:
 			if g.id == "kuchi":
 				await _kuchi_left(g)
 				return
+			if g.id == "hy":
+				await _hy_left(g)
+				return
 			if g.is_monster:
 				monsters += 1
 				if g.id == "bach":
@@ -454,6 +514,10 @@ func _leave() -> void:
 		msg = "Tàu rời ga. Ngoài sân ga, một hình thù quỷ dị nhìn theo bạn. Bạn đã đúng."
 	elif humans > 0:
 		msg = GameData.LEFT_LINES.get(girls[0].id, "Tàu rời ga. Cô gái òa khóc nhìn theo. Bạn đã bỏ lại %d người thật." % humans)
+	if monsters == 0 and humans > 0 and GameData.LEFT_SAYS.has(girls[0].id):
+		hud.say(GameData.NAMES[girls[0].id], "“%s”" % GameData.LEFT_SAYS[girls[0].id])
+		await _wait(3.0)
+		msg = "Tàu rời ga. Cô ấy quay lưng, lặng lẽ bước vào bóng đêm."
 	hud.say("", msg)
 	await get_tree().create_timer(2.6).timeout
 	_train_rolls()
@@ -466,6 +530,7 @@ func _train_rolls() -> void:
 	create_tween().tween_property(sounds.train, "volume_db", 0.0, 2.5)
 
 func _next_stop() -> void:
+	hud.portrait.visible = false
 	view.visible = false
 	ride.show_scene("car")
 	ride.visible = true
@@ -508,7 +573,7 @@ func _dawn() -> void:
 	hud.say("", "Đêm đã qua. Những tia nắng đầu tiên lọt qua cửa kính." if ended_in != "dawn" else "Mưa đã tạnh. Những tia nắng đầu tiên lọt qua cửa kính.")
 	await get_tree().create_timer(3.5).timeout
 	phase = "end"
-	hud.show_card("Trời sáng rồi", "Bạn đã sống sót qua đêm nay.\nĐã cứu: %d người.   Bỏ lại: %d người." % [aboard.size(), left_behind], "Đi chuyến nữa", 0.5)
+	hud.show_card("Trời sáng rồi", "Bạn đã sống sót qua đêm nay.\nĐã cứu: %d người.   Bỏ lại: %d người." % [aboard.size(), left_behind], "Đi chuyến nữa", 0.5, true)
 
 # --- Quái vật lao tới -----------------------------------------------------
 
@@ -535,7 +600,18 @@ func _attack(g: Girl) -> void:
 				g.reveal()
 			await get_tree().create_timer(0.12).timeout
 		await get_tree().create_timer(0.35).timeout
+	if skill == "seal" and "hong" in aboard:
+		sounds.chime.play()
+		hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
+		await g.seal(true)
+		await _wait(1.6)
+		await _hong_strikes(g)
+		await _driven_off(g)
+		return
 	await _try_seal(g)
+	if charm:
+		await _charm_blocks(g)
+		return
 	sounds.scream.play()
 	view.shake = 1.0
 	# Lao thẳng về phía camera: phóng to quanh khuôn mặt
@@ -547,6 +623,218 @@ func _attack(g: Girl) -> void:
 	, 1.0, 4.5, 0.42)
 	await t.finished
 	await _scare(g)
+
+## Diệp Hồng đứng dậy, rút kiếm và chém tà linh bị thương
+func _hong_strikes(g: Girl) -> void:
+	hud.say("", GameData.HONG_DRAWS)
+	hud.cut_in(load("res://assets/characters/hong/smile.png"))
+	await _wait(1.7)
+	hud.say(GameData.NAMES.hong, "“%s”" % GameData.HONG_LINE)
+	await _wait(2.6)
+	hud.box.visible = false
+	await hud.cut_out()
+	await _wait(0.3)
+	sounds.slash.play()
+	if view.visible:
+		view.slash(g)
+	else:
+		ride.slash(g)
+	await _wait(0.12)
+	hud.flash.color = Color(1.0, 0.85, 0.85, 0.6)
+	create_tween().tween_property(hud.flash, "color", Color(0.6, 0, 0.05, 0), 0.4)
+	view.shake = 0.7
+	create_tween().tween_property(view, "shake", 0.0, 0.5)
+	await g.wounded()
+	await _wait(0.7)
+
+func _set_charm(on: bool) -> void:
+	charm = on
+	hud.charm.visible = on
+
+## Bùa Hồng Hỷ tự phát sáng, chặn một đòn chí mạng rồi biến mất
+func _charm_blocks(g: Girl) -> void:
+	sounds.scream.play()
+	view.shake = 0.6
+	var face := Vector2(g.position.x, g.position.y - g.height * 0.88)
+	var t := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_method(func(k: float):
+		g.scale = Vector2(k, k)
+		g.position = face + Vector2(0, g.height * 0.88) * k
+	, 1.0, 1.9, 0.3)
+	await t.finished
+	view.shake = 0.0
+	sounds.chime.play()
+	hud.say("", GameData.CHARM_USED)
+	_set_charm(false)
+	await hud.show_gift(0.3)
+	await _wait(1.1)
+	hud.flash.color = Color(1.0, 0.8, 0.5, 0.75)
+	create_tween().tween_property(hud.flash, "color", Color(0.8, 0.1, 0.05, 0), 0.7)
+	hud.hide_gift(true)
+	var b := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	b.tween_property(g, "scale", Vector2.ONE * 0.9, 0.5)
+	b.tween_property(g, "position", Vector2(640, StationView.FEET_Y), 0.5)
+	await g.wounded(false)  # dài hơn lúc bị hất lùi
+	hud.say("", "Quái vật bị hất văng, gào lên rồi tan vào bóng đêm. Bùa Hồng Hỷ cũng hóa thành tro.")
+	await g.banish()
+	g.state = "gone"
+	g.visible = false
+	view.target = 0.0
+	await _wait(2.6)
+	sounds.door.play()
+	await view.move_door(false)
+	hud.say("", "Cửa đóng lại. Tàu rời ga, bạn vẫn còn sống.")
+	_train_rolls()
+	await _wait(2.6)
+	await hud.fade(1.0, 0.6)
+	_next_stop()
+
+# --- Hỷ Nương ---------------------------------------------------------------
+
+func _speak(who: String, text: String) -> void:
+	hud.say(who, "“%s”" % text)
+	await _wait(1.4 + text.length() * 0.04)
+
+func _hy_aboard(g: Girl) -> void:
+	var who: String = GameData.NAMES.hy
+	g.express("smile")
+	for l in GameData.HY_WELCOME:
+		await _speak(who, l)
+	var k: Girl = await _step_inside(g)
+	hud.say("", "Toa tàu chìm vào im lặng.")
+	await _wait(2.4)
+	await _speak(who, GameData.HY_SIT)
+	await create_tween().tween_property(ride, "near", 1.0, 2.2).set_trans(Tween.TRANS_SINE).finished
+	for l in GameData.HY_OPENING:
+		await _speak(who, l)
+	var right := 0
+	for q in GameData.HY_QUIZ:
+		k.express("")
+		hud.say(who, "“%s”" % q.ask)
+		var list := []
+		for i in 3:
+			list.append(["%s. %s" % ["ABC"[i], q.choices[i]]])
+		hud.show_answers(list)
+		phase = "quiz"
+		var i: int = await chosen
+		if i == q.right:
+			right += 1
+			k.express("smile")
+			await _speak(who, q.good)
+		else:
+			k.express("cry")
+			if q.bad == "":
+				hud.say("", "Hỷ Nương im lặng nhìn bạn rất lâu.")
+				await _wait(2.6)
+			else:
+				await _speak(who, q.bad)
+	if right == 0:
+		await _hy_attacks(k)
+	elif right >= GameData.HY_PASS:
+		await _hy_gift(k)
+	else:
+		hud.say("", "Hỷ Nương cúi đầu, lặng lẽ lau nước mắt. Cô không hỏi thêm gì nữa.")
+		await _wait(3.4)
+		await _hy_fades(k, "Khi bạn ngoảnh lại, chỗ cô đứng đã trống không.")
+
+func _hy_gift(k: Girl) -> void:
+	var who: String = GameData.NAMES.hy
+	hud.say("", "Hỷ Nương mỉm cười, bình tĩnh trở lại.")
+	k.express("smile")
+	await _wait(2.2)
+	for l in GameData.HY_CALM:
+		await _speak(who, l)
+	hud.say("", "Cô tháo một chiếc túi gấm đỏ bên hông, đặt vào tay bạn.")
+	sounds.chime.play()
+	await hud.show_gift()
+	await _wait(1.8)
+	await _speak(who, GameData.HY_GIFT)
+	hud.say("", GameData.CHARM_GOT)
+	await _wait(4.2)
+	await hud.hide_gift()
+	_set_charm(true)
+	await _hy_fades(k, "Hỷ Nương cúi chào, rồi tan dần trong ánh đèn vàng.")
+
+func _hy_fades(k: Girl, text: String) -> void:
+	hud.say("", text)
+	await create_tween().tween_property(k, "modulate:a", 0.0, 2.2).finished
+	await _wait(1.6)
+	await hud.fade(1.0, 0.5)
+	_leave_car()
+
+## Từ cảnh trong toa đi tiếp tới ga sau
+func _leave_car() -> void:
+	ride.dismiss()
+	ride.near = 0.0
+	sounds.train.volume_db = 0.0
+	_next_stop()
+
+## Sai cả ba câu: đèn tắt, cô ngẩng mặt lên rồi lao tới
+func _hy_attacks(k: Girl) -> void:
+	await _wait(0.4)
+	await _speak(GameData.NAMES.hy, GameData.HY_WRONG)
+	for v in [0.8, 0.1, 0.9, 0.25]:
+		hud.flash.color = Color(0, 0, 0, v)
+		await _wait(0.09)
+	hud.flash.color = Color(0, 0, 0, 1)
+	hud.box.visible = false
+	sounds.train.volume_db = -24.0
+	k.turn_monster(0.05)
+	await _wait(1.3)
+	sounds.heart.volume_db = -4
+	sounds.heart.play()
+	create_tween().tween_property(hud.flash, "color", Color(0.03, 0, 0.02, 0.28), 0.9)
+	hud.say("", "Cô ngẩng mặt lên, nở một nụ cười méo mó...")
+	create_tween().tween_property(ride, "near", 1.2, 2.4)
+	await _wait(2.6)
+	sounds.heart.stop()
+	hud.box.visible = false
+	if skill == "seal" and "hong" in aboard:
+		hud.flash.color = Color(0.03, 0, 0.02, 0.15)
+		sounds.chime.play()
+		hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
+		await k.seal(true)
+		await _wait(1.6)
+		await _hong_strikes(k)
+		hud.say("", GameData.HONG_SAVED)
+		await k.banish()
+		await _wait(3.0)
+		await hud.fade(1.0, 0.6)
+		_leave_car()
+		return
+	await _try_seal(k)
+	sounds.train.stop()
+	sounds.scream.play()
+	hud.flash.color = Color(0.1, 0, 0.02, 0.25)
+	await create_tween().tween_property(ride, "near", 3.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).finished
+	await _scare(k)
+
+## Bị từ chối: cô chúc bình an rồi đứng lại dưới dãy đèn lồng
+func _hy_left(g: Girl) -> void:
+	g.express("cry")
+	for l in GameData.HY_REFUSED:
+		await _speak(GameData.NAMES.hy, l)
+	hud.say("", "Tàu rời ga. Cô dâu vẫn đứng đó, tiếp tục chờ một người không đến.")
+	_train_rolls()
+	await _wait(3.2)
+	await hud.fade(1.0, 0.6)
+	_next_stop()
+
+## Bùa giữ, kiếm chém: tà linh tan biến, người chơi sống sót và tàu chạy tiếp
+func _driven_off(g: Girl) -> void:
+	hud.say("", GameData.HONG_SAVED)
+	await g.banish()
+	g.state = "gone"
+	g.visible = false
+	view.target = 0.0
+	await _wait(2.6)
+	sounds.door.play()
+	await view.move_door(false)
+	hud.say("", "Thanh Dao thu bùa, Diệp Hồng tra kiếm vào vỏ. Tàu rời ga.")
+	_train_rolls()
+	await _wait(2.6)
+	await hud.fade(1.0, 0.6)
+	_next_stop()
 
 func _scare(g: Girl) -> void:
 	hud.flash.color = Color(0.12, 0, 0.02, 0.92)
@@ -565,7 +853,9 @@ func _scare(g: Girl) -> void:
 	for c in g.clues:
 		why.append(GameData.CLUE_TEXT[c])
 	var help := "\nLá bùa của Thanh Dao chỉ giữ được nó trong vài giây." if skill == "seal" else ""
-	hud.show_card("Cô ấy đã tóm được bạn" if g.id == "kuchi" else "Bạn đã bị cắn", "%s là linh thể giả dạng.\nDấu hiệu: %s.%s" % [GameData.REAL_NAMES[g.id], ", ".join(why), help], "Chơi lại ga này", 0.8)
+	if g.id == "hy":
+		help = "\nBạn đã trả lời sai cả 3 câu hỏi." + help
+	hud.show_card("Cô ấy đã tóm được bạn" if g.id in ["kuchi", "hy"] else "Bạn đã bị cắn", "%s là linh thể giả dạng.\nDấu hiệu: %s.%s" % [GameData.REAL_NAMES[g.id], ", ".join(why), help], "Chơi lại ga này", 0.8)
 
 # --- Khung hình và điều khiển --------------------------------------------
 
@@ -625,6 +915,7 @@ func _debug_param(n: String) -> String:
 func _debug_start() -> void:
 	if not (OS.is_debug_build() and OS.has_feature("web")):
 		return
+	_set_charm(_debug_param("charm") == "1")
 	stop = int(_debug_param("stop"))
 	for id in _debug_param("aboard").split(",", false):
 		aboard.append(id)
@@ -632,6 +923,7 @@ func _debug_start() -> void:
 
 ## Chỉ có trong bản debug: cho phép kiểm thử tự động đọc trạng thái.
 func _report() -> void:
+	Engine.time_scale = float(JavaScriptBridge.eval("window.tltSpeed||1"))
 	var out := []
 	for g in girls:
 		out.append({"id": g.id, "monster": g.is_monster, "state": g.state, "clues": g.clues, "x": view.screen_point(g).x})
@@ -643,4 +935,7 @@ func _report() -> void:
 	if hud.cover.visible:
 		var c: Vector2 = hud.card_button.get_global_rect().get_center()
 		rects["card"] = [c.x, c.y]
-	JavaScriptBridge.eval("window.tlt=" + JSON.stringify({"phase": phase, "buttons": rects, "close": view.close, "line": hud.line.text, "stop": stop, "aboard": aboard.size(), "skill": skill, "warned": warned, "left": left_behind, "girls": out, "picked": picked.id if picked else "", "fps": Engine.get_frames_per_second()}))
+		if hud.card_more.visible:
+			c = hud.card_more.get_global_rect().get_center()
+			rects["more"] = [c.x, c.y]
+	JavaScriptBridge.eval("window.tlt=" + JSON.stringify({"phase": phase, "buttons": rects, "close": view.close, "box": hud.box.visible, "line": hud.line.text, "stop": stop, "aboard": aboard.size(), "skill": skill, "charm": charm, "warned": warned, "left": left_behind, "girls": out, "picked": picked.id if picked else "", "fps": Engine.get_frames_per_second()}))

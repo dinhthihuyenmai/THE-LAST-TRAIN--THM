@@ -39,6 +39,12 @@ func _ready() -> void:
 	_pics.lantern = _picture("res://assets/scenery/station_lantern.png")
 	_pics.lantern.scale = Vector2(0.5, 0.5)
 	_pics.lantern.position = Vector2(280, 50)
+	# Ga của Diệp Hồng: tạm dùng ảnh làng cổ lật ngược, nhuộm xanh ánh trăng
+	_pics.moonlit = _picture("res://assets/scenery/station_village.png")
+	_pics.moonlit.flip_h = true
+	_pics.moonlit.scale = Vector2(0.5, 0.5)
+	_pics.moonlit.position = Vector2(280, 50)
+	_pics.moonlit.modulate = Color(0.52, 0.54, 0.76)
 	for p in _pics.values():
 		back.add_child(p)
 	_rain = _rain_sheet(0.22)
@@ -172,6 +178,19 @@ func reset() -> void:
 ## Vị trí của một điểm trên người nhân vật trên màn hình
 func screen_point(g: Girl) -> Vector2:
 	return actors.position + (g.position - Vector2(0, g.height * 0.75)) * actors.scale
+
+## Nhát chém chéo qua người quái vật
+func slash(g: Girl) -> void:
+	add_slash(root, actors.position + (g.position - Vector2(0, g.height * 0.62)) * actors.scale, actors.scale.x)
+
+static func add_slash(on: Control, at: Vector2, k: float) -> void:
+	var s := Slash.new()
+	s.from = at + Vector2(230, -190) * k
+	s.to = at + Vector2(-230, 170) * k
+	s.bend = 55.0 * k
+	s.width = 20.0 * k
+	on.add_child(s)
+	s.play(0.16)
 
 func focus_on(g: Girl) -> void:
 	look = Vector2(g.position.x, FEET_Y - g.height)

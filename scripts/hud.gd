@@ -23,8 +23,14 @@ var card := VBoxContainer.new()
 var card_title := Label.new()
 var card_text := Label.new()
 var card_button := Button.new()
+var card_more := Button.new()  # lối vào thẳng chặng Diệp Hồng
 var scare := TextureRect.new()
 var flash := ColorRect.new()
+var band := Control.new()           # khung chen ngang khi có người ra tay
+var band_art := TextureRect.new()
+var charm := HBoxContainer.new()     # bùa Hồng Hỷ đang giữ
+var gift := TextureRect.new()       # túi gấm hiện giữa màn hình
+var halo := TextureRect.new()
 var portrait := TextureRect.new()  # người trên tàu đang nói, hiện cạnh khung thoại
 
 func _ready() -> void:
@@ -57,6 +63,8 @@ func _ready() -> void:
 	saved.offset_right = -28
 	saved.offset_top = 20
 
+	_build_band()
+	_build_charm()
 	var v := VBoxContainer.new()
 	speaker.add_theme_color_override("font_color", GOLD)
 	speaker.add_theme_font_size_override("font_size", 19)
@@ -157,6 +165,11 @@ func _ready() -> void:
 	card.add_child(card_title)
 	card.add_child(card_text)
 	card.add_child(card_button)
+	card_more.text = GameData.SHORTCUT_TEXT
+	card_more.custom_minimum_size = Vector2(320, 50)
+	card_more.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card_more.pressed.connect(func(): action.emit("more"))
+	card.add_child(card_more)
 	show_choices(false)
 	box.visible = false
 
@@ -180,6 +193,126 @@ func say(who: String, text: String, with_face := false) -> void:
 	speaker.visible = who != ""
 	line.text = text
 
+func _build_band() -> void:
+	band.set_anchors_preset(Control.PRESET_FULL_RECT)
+	band.anchor_top = 0.09
+	band.anchor_bottom = 0.77
+	band.clip_contents = true
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.visible = false
+	root.add_child(band)
+	for r in [[0.0, 1.0, Color(0.07, 0.01, 0.04, 0.9)], [0.0, 0.008, Color("d8203a")], [0.992, 1.0, Color("d8203a")]]:
+		var c := ColorRect.new()
+		c.color = r[2]
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.anchor_right = 1.0
+		c.anchor_top = r[0]
+		c.anchor_bottom = r[1]
+		band.add_child(c)
+	band_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	band_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	band.add_child(band_art)
+	band.move_child(band_art, 1)
+
+## Dải hình chen ngang: người ra tay lướt vào từ bên phải, thấy từ đầu tới thắt lưng
+func cut_in(tex: Texture2D) -> void:
+	band_art.texture = tex
+	band.visible = true
+	band.modulate.a = 0.0
+	var h := band.size.y / 0.44
+	band_art.size = Vector2(h * tex.get_width() / tex.get_height(), h)
+	var x := band.size.x * 0.5 - band_art.size.x * 0.52
+	band_art.position = Vector2(band.size.x, band.size.y * 0.02)
+	var t := create_tween()
+	t.tween_property(band, "modulate:a", 1.0, 0.12)
+	t.parallel().tween_property(band_art, "position:x", x + 14.0, 0.38).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	t.tween_property(band_art, "position:x", x - 14.0, 5.0)
+
+func _build_charm() -> void:
+	var pouch: Texture2D = load("res://assets/characters/charm.png")
+	charm.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	charm.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	charm.offset_left = -28
+	charm.offset_right = -28
+	charm.offset_top = 54
+	charm.alignment = BoxContainer.ALIGNMENT_END
+	var icon := _picture(pouch)
+	icon.custom_minimum_size = Vector2(66, 50)
+	var label := Label.new()
+	_shade(label)
+	label.text = GameData.CHARM_NAME
+	label.add_theme_color_override("font_color", Color("ffb9a0"))
+	charm.add_child(icon)
+	charm.add_child(label)
+	charm.visible = false
+	root.add_child(charm)
+	var g := GradientTexture2D.new()
+	g.width = 256
+	g.height = 256
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	g.gradient.colors = PackedColorArray([Color(1.0, 0.88, 0.55, 0.85), Color(1.0, 0.62, 0.25, 0.32), Color(0.9, 0.05, 0.05, 0.0)])
+	halo.texture = g
+	gift.texture = pouch
+	for x in [[halo, 380.0], [gift, 150.0]]:
+		x[0].expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		x[0].stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		x[0].mouse_filter = Control.MOUSE_FILTER_IGNORE
+		x[0].texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		x[0].anchor_left = 0.5
+		x[0].anchor_right = 0.5
+		x[0].anchor_top = 0.42
+		x[0].anchor_bottom = 0.42
+		x[0].offset_left = -x[1]
+		x[0].offset_right = x[1]
+		x[0].offset_top = -x[1]
+		x[0].offset_bottom = x[1]
+		x[0].pivot_offset = Vector2(x[1], x[1])
+		x[0].visible = false
+		root.add_child(x[0])
+
+func _picture(t: Texture2D) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = t
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+## Túi gấm hiện ra giữa màn hình, tỏa sáng
+func show_gift(time := 0.7) -> void:
+	for x in [halo, gift]:
+		x.visible = true
+		x.modulate = Color(1, 1, 1, 0)
+		x.scale = Vector2(0.4, 0.4)
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	for x in [halo, gift]:
+		t.tween_property(x, "modulate:a", 1.0, time * 0.6)
+		t.tween_property(x, "scale", Vector2.ONE, time)
+	await t.finished
+
+## Cất đi (burst = false), hoặc nổ sáng rồi biến mất hẳn
+func hide_gift(burst := false) -> void:
+	var t := create_tween().set_parallel()
+	t.tween_property(halo, "scale", Vector2.ONE * (4.5 if burst else 0.3), 0.55)
+	t.tween_property(halo, "modulate:a", 0.0, 0.7)
+	t.tween_property(gift, "scale", Vector2.ONE * (1.5 if burst else 0.3), 0.5)
+	t.tween_property(gift, "modulate", Color(1.0, 0.45, 0.2, 0.0) if burst else Color(1, 1, 1, 0), 0.6)
+	await t.finished
+	gift.visible = false
+	halo.visible = false
+
+func cut_out() -> void:
+	var t := create_tween()
+	t.tween_property(band, "modulate:a", 0.0, 0.14)
+	await t.finished
+	band.visible = false
+
 func show_choices(on: bool) -> void:
 	choices.visible = on
 	answers.visible = false
@@ -192,7 +325,8 @@ func show_answers(list: Array) -> void:
 	buttons.talk.visible = false
 	buttons.wide.visible = false
 
-func show_card(title: String, text: String, button: String, dim := 0.72) -> void:
+func show_card(title: String, text: String, button: String, dim := 0.72, more := false) -> void:
+	card_more.visible = more
 	card_title.text = title
 	card_text.text = text
 	card_button.text = button

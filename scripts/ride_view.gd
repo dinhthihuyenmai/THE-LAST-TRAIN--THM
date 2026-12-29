@@ -54,6 +54,7 @@ func _ready() -> void:
 	picture.centered = false
 	picture.material = _mat
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.z_index = -2
 	world.add_child(picture)
 	_mat.set_shader_parameter("mask", load("res://assets/scenery/ride_car_mask.png"))
 	show_scene("car")
@@ -81,12 +82,16 @@ func welcome(id: String) -> Girl:
 	guest = Girl.new()
 	guest.setup(id, true, [])
 	guest.mirror.visible = false
-	guest.smile(0.01)
+	if id == "kuchi":
+		guest.smile(0.01)
 	guest._set_param("wind", 0.1)
 	guest.body.modulate = SCENES[scene].tint
 	near = 0.0
 	world.add_child(guest)
 	return guest
+
+func slash(g: Girl) -> void:
+	StationView.add_slash(root, world.position + (g.position - Vector2(0, g.height * 0.62) * g.scale) * world.scale, world.scale.x * g.scale.x)
 
 func dismiss() -> void:
 	if guest:
@@ -141,8 +146,16 @@ func _process(delta: float) -> void:
 			# Đứng trên sàn toa; càng lùi về cuối toa thì càng nhỏ (đường chân trời ở y = 326)
 			var floor_y := _floor_y(view, s)
 			g.scale = Vector2.ONE * _tall(floor_y) / g.height
-			g.position = Vector2([815.0, 950.0][i % 2], floor_y)
+			g.position = Vector2([690.0, 850.0, 1015.0][i % 3] if people.size() > 2 else [815.0, 950.0][i % 2], floor_y)
 			g.rotation = 0.0
+			g.z_index = 0
+			continue
+		if i == 2:
+			# Người thứ ba đứng lùi lại phía sau, bên trái cửa
+			g.z_index = -1
+			g.scale = Vector2.ONE * 600.0 / g.height
+			g.position = Vector2(maxf(205.0, left + 130.0) + 185.0, 850.0)
+			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
 			continue
 		g.scale = Vector2.ONE * 660.0 / g.height
 		g.position = Vector2(maxf(205.0, left + 130.0) + i * 850.0, 880.0)

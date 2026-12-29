@@ -17,7 +17,13 @@ const STOPS := [
 	# Chặng 4: sang vùng đất mới, gặp Thanh Dao, nữ đạo sĩ (người thật)
 	{"girls": ["dao"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "village", "name": "Ga Trấn Cổ",
 		"day": "china_day", "night": "china_night"},
-	# Chặng 5: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
+	# Chặng 5: Diệp Hồng, người săn yêu quái (người thật)
+	{"girls": ["hong"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "moonlit", "name": "Ga Nguyệt Dạ",
+		"night": "china_night", "dawn": "china_day"},
+	# Chặng 6: Hỷ Nương, cô dâu ma. Lên tàu rồi mới hỏi 3 câu; đúng từ 2 câu thì tặng bùa Hồng Hỷ
+	{"girls": ["hy"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Song Hỷ",
+		"night": "china_night", "dawn": "china_day"},
+	# Chặng 7: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
 	{"girls": ["bach"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Phố Đèn Lồng",
 		"night": "china_night", "dawn": "china_day"},
 ]
@@ -28,10 +34,12 @@ const NAMES := {
 	"shiro": "Cô gái váy trắng",
 	"kuchi": "Cô gái đeo khẩu trang",
 	"bach": "Bạch Linh",
+	"hong": "Diệp Hồng",
+	"hy": "Hỷ Nương",
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh"}
+const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
@@ -50,11 +58,15 @@ const CLUE_TEXT := {
 	"forgot": "quên mất mình đang đợi ai",
 	"fox": "thích thú khi nhắc tới yêu quái",
 	"red_eyes": "đôi mắt màu đỏ",
+	"bride": "mặc đồ cưới đứng đợi một mình giữa đêm",
+	"face": "không tả nổi khuôn mặt vị hôn phu",
+	"waiting": "chờ mãi một người không đến",
 }
 
 ## Trò chuyện 3 lượt (kịch bản của chủ dự án). Mỗi lượt:
 ## ask: câu người chơi hỏi trước (nếu có), whistle: kéo còi khi hỏi,
-## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, cô ấy có mỉm cười không]
+## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
+## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
 	"yuki": [
 		{"line": "Xin lỗi... đây có phải chuyến tàu cuối cùng trong đêm không?", "choices": [
@@ -101,6 +113,36 @@ const DIALOGS := {
 			["Cô đang nói đến tiếng còi tàu sao?", "Không. Một âm thanh khác.", true],
 			["Cô có ổn không?", "Tôi vẫn ổn... anh đừng lo.", true]]},
 	],
+	"hong": [
+		{"line": "Anh cũng đang đợi chuyến tàu cuối cùng sao? Thật trùng hợp.",
+			"clue": "Cô có vẻ đang trốn tránh hoặc chờ đợi một thứ gì đó.", "choices": [
+			["Cô định đi đâu?", "Đến một nơi mà đáng lẽ tôi không nên quay lại."],
+			["Cô đã đợi lâu chưa?", "Không lâu lắm... tôi đã quen với việc chờ đợi rồi."],
+			["Sao cô lại mang kiếm?", "Để phòng khi có thứ gì đó đến tìm tôi trong đêm.", true]]},
+		{"line": "Đêm nay yên tĩnh thật. Anh không thấy có gì kỳ lạ sao?",
+			"clue": "Cô biết những thứ người bình thường không thể nghe hoặc nhìn thấy.", "choices": [
+			["Cô đang sợ thứ gì à?", "Sợ ư? Có lẽ thứ nên sợ không phải là tôi.", true],
+			["Tay cô có vết máu kìa?", "À... máu của thứ khác thôi. Anh không cần bận tâm."],
+			["Cô có nghe thấy tiếng gì không?", "Có. Chúng đang gọi tên tôi... nhưng tôi không định trả lời.", true]]},
+		{"line": "Anh có nghĩ một con quái vật có thể sống giữa con người mà không bị phát hiện không?", "choices": [
+			["Cô có phải quái vật không?", "Nếu tôi nói không, anh sẽ tin chứ?"],
+			["Tại sao cô lại biết nhiều về yêu quái?", "Vì tôi đã dành cả đời để tìm kiếm chúng... và đôi khi, chúng cũng tìm kiếm tôi."],
+			["Thanh kiếm của cô dùng để giết ai?", "Những kẻ không còn xứng đáng được gọi là con người.", true]]},
+	],
+	"hy": [
+		{"line": "Xin lỗi công tử... cho ta hỏi, chuyến tàu này có đi qua thành phía trước không?", "choices": [
+			["Cô định đến thành phía trước sao?", "Ừm, ta có một người quen đang sống ở đó. Ta muốn đến gặp chàng ấy."],
+			["Sao cô lại mặc trang phục đẹp như vậy?", "Hôm nay là ngày đặc biệt đối với ta. Ta vừa tham dự một lễ cưới."],
+			["Cô đang đợi ai à?", "Ta đang đợi vị hôn phu. Chàng ấy nói sẽ đến đón ta, nhưng có lẽ đã bị chuyện gì đó giữ chân.", "cry"]]},
+		{"line": "Công tử có thường xuyên đi tàu vào ban đêm không? Ta không quen đi xa một mình lắm.", "choices": [
+			["Cô đã đợi lâu chưa?", "Khoảng một lúc rồi. Nhưng không sao, ta đã quen với việc chờ chàng ấy.", "cry"],
+			["Cô không lo vị hôn phu đến muộn sao?", "Có một chút... nhưng chàng ấy là người rất giữ lời. Ta tin chàng sẽ đến.", "cry"],
+			["Cô có người thân đi cùng không?", "Gia đình ta đã về trước rồi. Ta muốn tự mình gặp chàng ấy."]]},
+		{"line": "Thật ra... ta hơi phân vân. Nếu công tử là ta, công tử có nên tiếp tục chờ một người đã đến muộn không?", "choices": [
+			["Cô có thể gọi điện cho chàng ấy không?", "Ta không mang theo điện thoại. Với lại, chàng ấy biết ta sẽ đợi ở đây."],
+			["Cô có nhớ chàng ấy trông như thế nào không?", "Đương nhiên rồi! Chàng có dáng người cao, giọng nói rất ấm áp... Chỉ là ta hơi khó diễn tả khuôn mặt của chàng."],
+			["Nếu chàng ấy không đến thì sao?", "Vậy có lẽ ta sẽ phải tự mình tìm chàng. Ta không muốn bỏ lỡ ngày hôm nay.", "cry"]]},
+	],
 	"bach": [
 		{"line": "Chào anh~ Anh có thể cho tôi đi nhờ chuyến tàu này không?", "choices": [
 			["Cô muốn đi đâu?", "Một nơi thật xa, nơi tôi có thể gặp lại người mình yêu."],
@@ -134,6 +176,8 @@ const DIALOGS := {
 const ARRIVAL := {
 	"yuki": "Một cô gái đang chờ tàu. Hãy hỏi chuyện và quan sát kỹ trước khi mở cửa.",
 	"dao": "Một nữ đạo sĩ cầm kiếm đang đứng chờ dưới tán hoa.",
+	"hong": "Một cô gái mặc đồ đen đỏ đứng đợi trong đêm, tay cầm thanh kiếm lạ.",
+	"hy": "Một cô dâu đội khăn hỷ đỏ đứng đợi một mình giữa phố đèn lồng.",
 	"bach": "Một mỹ nữ tóc trắng đứng giữa phố đèn lồng, khẽ mỉm cười với bạn.",
 	"shiro": "Một cô gái váy trắng đứng bất động ở cuối sân ga. Tóc che gần hết khuôn mặt.",
 	"kuchi": "Một cô gái đeo khẩu trang, mặc áo khoác dài, đứng một mình trước nhà ga.",
@@ -141,20 +185,64 @@ const ARRIVAL := {
 ## Sau lượt cuối, cô ấy tự xin lên tàu
 const CLOSING := {"dao": ["Tôi muốn đi cùng chuyến tàu này.", "Anh có thể cho tôi lên được không?"],
 	"kuchi": ["Tàu sắp đi rồi...", "Anh có thể cho tôi lên cùng được không?"]}
-## Câu nói khi được đón lên tàu, và cảnh khi bị bỏ lại
+## Hỷ Nương (kịch bản của chủ dự án)
+const HY_WELCOME := ["Thật sao? Công tử tốt bụng quá. Cảm ơn công tử đã cho ta đi nhờ.",
+	"Ta hy vọng... chuyến đi này sẽ giúp ta gặp lại người mình đang chờ."]
+const HY_REFUSED := ["Vậy sao... không sao đâu, ta hiểu mà.",
+	"Cảm ơn công tử đã dành thời gian trò chuyện với ta. Chúc công tử thượng lộ bình an."]
+const HY_SIT := "Công tử... chàng có thể ngồi lại đây với thiếp một lát không?"
+const HY_OPENING := ["Cảm ơn công tử đã cho ta đi nhờ.",
+	"Nhưng... nhìn công tử, ta lại có cảm giác chúng ta đã từng gặp nhau.",
+	"Hay là... chàng vẫn còn nhớ những chuyện trước đây?"]
+## right: thứ tự đáp án đúng (0 là A). good, bad: câu cô ấy nói khi đúng, khi sai
+const HY_QUIZ := [
+	{"ask": "Chàng còn nhớ hôm nay là ngày gì không?", "right": 0,
+		"choices": ["Ngày thành thân của chúng ta.", "Ngày đầu tiên chúng ta gặp nhau.", "Ngày chàng rời khỏi thiếp."],
+		"good": "Chàng vẫn còn nhớ sao? Thiếp cứ tưởng chàng đã quên mất rồi.",
+		"bad": "Ồ... vậy sao? Có lẽ thiếp đã nhớ nhầm."},
+	{"ask": "Vậy chàng còn nhớ đêm tân hôn, thiếp đã chờ chàng ở đâu không?", "right": 1,
+		"choices": ["Bên bờ sông.", "Trong phòng tân hôn.", "Trước cổng thành."],
+		"good": "Đúng rồi... đêm ấy thiếp đã đợi chàng rất lâu.",
+		"bad": "Không phải nơi đó... chàng thật sự không nhớ sao?"},
+	{"ask": "Trước khi rời đi, chàng đã hứa với thiếp điều gì?", "right": 2,
+		"choices": ["Sẽ đưa thiếp đến một nơi thật xa.", "Sẽ tặng thiếp một chiếc trâm vàng.", "Sẽ không bao giờ rời bỏ thiếp."],
+		"good": "Thiếp biết mà... chàng vẫn nhớ lời hứa ấy.", "bad": ""},
+]
+const HY_PASS := 2  # đúng từ bấy nhiêu câu thì được tặng bùa
+const HY_CALM := ["Cuối cùng... thiếp cũng không phải chờ đợi nữa.",
+	"Chàng vẫn nhớ tất cả... thiếp không còn gì phải lo lắng nữa."]
+const HY_GIFT := "Đây là vật mẹ đã trao cho thiếp trước ngày thành thân. Thiếp muốn gửi nó cho chàng."
+const HY_WRONG := "Chàng... không phải phu quân của thiếp."
+## Bùa Hồng Hỷ: tự động chặn một đòn chí mạng, dùng một lần rồi biến mất
+const CHARM_NAME := "Hồng Hỷ"
+const CHARM_GOT := "Bạn nhận được Hồng Hỷ, bùa hộ mệnh: tự động chặn một đòn tấn công chí mạng, chỉ một lần."
+const CHARM_USED := "Bùa Hồng Hỷ phát sáng, chặn đứng đòn chí mạng!"
+## Câu nói khi được đón lên tàu, và cảnh hoặc câu nói khi bị bỏ lại
 const BOARD_LINES := {
-	"yuki": "Cảm ơn anh đã cho tôi lên tàu.",
-	"dao": "Cảm ơn anh. Tôi sẽ giúp anh nếu gặp phải tà vật.",
+	"yuki": ["Cảm ơn anh đã cho tôi lên tàu."],
+	"dao": ["Cảm ơn anh. Tôi sẽ giúp anh nếu gặp phải tà vật."],
+	"hong": ["Anh thực sự không sợ tôi sao?", "Thú vị thật..."],
 }
 const LEFT_LINES := {"dao": "Thanh Dao bình tĩnh gật đầu, tiếp tục tìm cách rời khỏi nhà ga."}
+const LEFT_SAYS := {"hong": "Tôi không có thói quen ép buộc người khác."}
 ## Loa báo trước khi vào ga của vùng đất mới
 const ANNOUNCE := "Ga tiếp theo: %s. Tàu sắp vào ga."
+## Lối vào riêng ở màn hình đầu: bắt đầu từ chặng của Diệp Hồng, Thanh Dao đã có sẵn trên tàu,
+## và khi có cả hai người thì cú phối hợp chắc chắn xảy ra
+const SHORTCUT_GIRL := "hong"
+const SHORTCUT_ABOARD := ["dao"]
+const SHORTCUT_TEXT := "Vào thẳng chặng Diệp Hồng"
 ## Kỹ năng của Thanh Dao: nhiều ga cô ấy không ra tay; nếu có thì chọn ngẫu nhiên một trong hai
 ## warn: cảnh báo ở sân ga. seal: lá bùa giữ quái vật bất động vài giây (chưa cứu được người chơi).
 const DAO_CHANCE := 0.33
 const DAO_SKILLS := ["warn", "seal"]
 const DAO_WARNING := "Khoan đã... người đó có gì đó không đúng."
 const SEAL_TIME := 3.0
+## Diệp Hồng: chỉ ra tay khi lá bùa ngẫu nhiên của Thanh Dao đã giữ quái vật lại, và cứu được
+## người chơi. Lá bùa không xuất hiện, hoặc không có Thanh Dao, thì cô không dùng kỹ năng.
+const HONG_DRAWS := "Diệp Hồng lập tức đứng dậy, rút kiếm."
+const HONG_LINE := "Cuối cùng cũng chịu xuất hiện rồi sao?"
+const HONG_SAVED := "Lưỡi kiếm chém trúng tà linh đang bị lá bùa ghim chặt. Nó gào lên, tan vào bóng đêm. Bạn thoát chết!"
 ## Kuchisake-onna trong toa tàu (kịch bản của chủ dự án)
 const KUCHI_ABOARD := [
 	"Cảm ơn anh đã cho tôi lên...",
