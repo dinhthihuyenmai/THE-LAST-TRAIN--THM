@@ -19,25 +19,63 @@ const NAMES := {
 	"shiro": "Cô gái váy trắng",
 }
 
+## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
+const REAL_NAMES := {"yuki": "Yuki", "shiro": "Sadako"}
+
 ## shadow: không có bóng. wind: tóc không bay theo gió.
-## whistle: không phản ứng với còi tàu. speech: lời nói mâu thuẫn.
+## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
 ## blink: không bao giờ chớp mắt (chỉ dùng cho nhân vật có ảnh nhắm mắt).
 const CLUES := ["shadow", "wind", "whistle", "speech"]
 const CAN_BLINK := ["yuki"]
 const CLUE_TEXT := {
 	"shadow": "không có bóng dưới chân",
 	"wind": "tóc không chuyển động theo gió",
-	"whistle": "không giật mình khi nghe còi tàu",
+	"whistle": "không nghe thấy tiếng còi tàu",
 	"blink": "không hề chớp mắt",
 	"speech": "lời nói tự mâu thuẫn",
 }
 
-## Lời thoại riêng của cô gái váy trắng
-const SHIRO_WAIT := [
-	"Xin lỗi... chuyến tàu này có đi qua thành phố không?",
-	"Tôi đã đợi ở đây rất lâu rồi...",
-	"Anh có thể cho tôi lên tàu được không?",
-]
+## Trò chuyện 3 lượt (kịch bản của chủ dự án). Mỗi lượt:
+## ask: câu người chơi hỏi trước (nếu có), whistle: kéo còi khi hỏi,
+## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, cô ấy có mỉm cười không]
+const DIALOGS := {
+	"yuki": [
+		{"line": "Xin lỗi... đây có phải chuyến tàu cuối cùng trong đêm không?", "choices": [
+			["Đúng rồi. Cô định đi đâu?", "Tôi muốn về nhà... hôm nay tôi về muộn quá."],
+			["Cô đã đợi ở đây lâu chưa?", "Khoảng hơn nửa tiếng rồi. May mà cuối cùng cũng có tàu."],
+			["Sao cô lại đi một mình vào giờ này?", "Tôi quen đi một mình rồi. Nhà tôi cũng không xa lắm."]]},
+		{"line": "Anh có thể cho tôi lên tàu được không? Trời lạnh quá...", "choices": [
+			["Cô không mang ô sao?", "Tôi để quên ở cửa hàng mất rồi..."],
+			["Cô có ai đang đợi ở nhà không?", "Có. Mẹ tôi chắc đang lo lắm."],
+			["Cô có chắc mình muốn lên chuyến tàu này không?", "Tất nhiên rồi. Tôi chỉ muốn về nhà thôi."]]},
+		{"ask": "Cô có nghe thấy tiếng còi tàu không?", "whistle": true,
+			"line": "Có chứ! Tiếng còi lớn đến mức tôi giật mình.", "choices": [
+			["Cô có sợ đi tàu đêm không?", "Một chút thôi... nhưng chắc không sao đâu."],
+			["Cô có muốn ngồi gần cửa sổ không?", "Được ạ. Tôi thích ngắm cảnh bên ngoài."],
+			["Cô cứ bình tĩnh, tàu sắp chạy rồi.", "Cảm ơn anh. Anh thật tốt bụng."]]},
+	],
+	"shiro": [
+		{"line": "Xin lỗi... anh có thể cho tôi lên tàu được không?", "choices": [
+			["Cô định đi đâu?", "Một nơi... rất xa."],
+			["Cô đã đứng đây lâu chưa?", "Lâu lắm rồi... tôi không nhớ nữa."],
+			["Sao cô không tìm chỗ trú?", "Tôi không cần trú mưa."]]},
+		{"ask": "Cô có ai đang đợi ở nhà không?",
+			"line": "Có lẽ... đã từng có.", "choices": [
+			["Ý cô là sao?", "Anh không cần biết đâu."],
+			["Cô không nhớ gia đình mình à?", "Ký ức... đã biến mất từ lâu rồi."],
+			["Cô có muốn tôi giúp tìm họ không?", "Anh sẽ giúp tôi chứ?", true]]},
+		{"ask": "Cô có nghe thấy tiếng còi tàu không?", "whistle": true,
+			"line": "Không... tôi chỉ nghe thấy tiếng gì đó.", "choices": [
+			["Tiếng gì vậy?", "Tiếng người gọi tôi... từ dưới nước.", true],
+			["Cô đang nói đến tiếng còi tàu sao?", "Không. Một âm thanh khác.", true],
+			["Cô có ổn không?", "Tôi vẫn ổn... anh đừng lo.", true]]},
+	],
+}
+## Câu mở đầu khi tàu dừng
+const ARRIVAL := {
+	"yuki": "Một cô gái đang chờ tàu. Hãy hỏi chuyện và quan sát kỹ trước khi mở cửa.",
+	"shiro": "Một cô gái váy trắng đứng bất động ở cuối sân ga. Tóc che gần hết khuôn mặt.",
+}
 ## Cô ấy tự nói khi bị nhìn lâu
 const SHIRO_STARE := [
 	"Anh đang nhìn tôi sao?",
@@ -45,17 +83,3 @@ const SHIRO_STARE := [
 	"Đừng nhìn vào mắt tôi...",
 ]
 const STARE_TIME := 6.0
-
-const TALK_OK := [
-	["Em lỡ chuyến tàu lúc chín giờ. Em đợi ở đây ba tiếng rồi.", "Bây giờ là nửa đêm rồi phải không? Em lạnh quá."],
-	["Em đang về nhà mẹ. Mẹ em ở ga kế tiếp.", "Mẹ dặn em đừng về muộn, vậy mà..."],
-	["Em đi một mình. Ở đây vắng quá, em hơi sợ.", "Nãy giờ em chẳng thấy ai đi qua cả."],
-	["Chân em mỏi lắm. Em đi bộ từ trong làng ra đây.", "Làng em ở sau ngọn đồi kia, đi bộ mất một tiếng."],
-]
-const TALK_BAD := [
-	["Em vừa mới tới đây thôi.", "Em đã đứng ở sân ga này... một trăm năm rồi."],
-	["Em đi cùng em gái. Nó đứng ngay cạnh em đây.", "Em gái nào? Em luôn chỉ có một mình."],
-	["Nắng trưa nay đẹp quá, phải không?", "Mặt trời... lúc nào cũng nhìn em."],
-	["Trên tàu có mấy người? Họ có... ấm không?", "Em không đói. Em không đói đâu."],
-]
-const WHISTLE_REACT := ["Á! Giật cả mình...", "Ôi! To quá!", "Hả? Tàu sắp chạy rồi sao?"]

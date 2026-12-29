@@ -17,6 +17,7 @@ var box := PanelContainer.new()
 var choices := VBoxContainer.new()
 var tools := HBoxContainer.new()
 var buttons := {}
+var answers := VBoxContainer.new()
 var cover := ColorRect.new()
 var card := VBoxContainer.new()
 var card_title := Label.new()
@@ -79,7 +80,7 @@ func _ready() -> void:
 	choices.offset_top = -400
 	choices.offset_bottom = -22
 	choices.alignment = BoxContainer.ALIGNMENT_END
-	for b in [["wide", "Nhìn toàn cảnh"], ["talk", "Hỏi chuyện"], ["whistle", "Kéo còi tàu"], ["one", "Mở cửa cho cô ấy"], ["all", "Mở cửa cho tất cả"], ["none", "Không mở cửa"]]:
+	for b in [["wide", "Nhìn toàn cảnh"], ["talk", "Hỏi chuyện"], ["one", "Mở cửa cho cô ấy"], ["all", "Mở cửa cho tất cả"], ["none", "Không mở cửa"]]:
 		var btn := Button.new()
 		btn.text = b[1]
 		btn.custom_minimum_size = Vector2(290, 50)
@@ -87,10 +88,31 @@ func _ready() -> void:
 		btn.pressed.connect(func(): action.emit(b[0]))
 		choices.add_child(btn)
 		buttons[b[0]] = btn
-		if b[0] == "whistle":
+		if b[0] == "talk":
 			var gap := Control.new()
 			gap.custom_minimum_size.y = 6
 			choices.add_child(gap)
+
+	# Ba câu để người chơi chọn, nằm trên các nút mở cửa
+	answers.add_theme_constant_override("separation", 8)
+	for i in 3:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(430, 50)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 20)
+		b.focus_mode = Control.FOCUS_NONE
+		b.pressed.connect(func(): action.emit("answer%d" % i))
+		answers.add_child(b)
+		buttons["answer%d" % i] = b
+	root.add_child(answers)
+	answers.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	answers.offset_left = -458
+	answers.offset_right = -28
+	answers.offset_top = -420
+	answers.offset_bottom = -152
+	answers.alignment = BoxContainer.ALIGNMENT_END
+	answers.visible = false
 
 	scare.texture = load("res://assets/characters/scare.png")
 	scare.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -146,6 +168,15 @@ func say(who: String, text: String) -> void:
 
 func show_choices(on: bool) -> void:
 	choices.visible = on
+	answers.visible = false
+	buttons.talk.visible = on
+
+func show_answers(list: Array) -> void:
+	for i in 3:
+		buttons["answer%d" % i].text = list[i][0]
+	answers.visible = true
+	buttons.talk.visible = false
+	buttons.wide.visible = false
 
 func show_card(title: String, text: String, button: String, dim := 0.72) -> void:
 	card_title.text = title

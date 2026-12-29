@@ -10,8 +10,9 @@ const META := {
 var id := ""
 var is_monster := false
 var clues: Array = []
-var talk: Array = []
-var talk_index := 0
+var turn := 0          # lượt trò chuyện hiện tại
+var smiling := false
+var bowed := false     # đang cúi mặt, chưa nhìn lên
 var state := "waiting"  # waiting, aboard
 var revealed := false
 var body := Sprite2D.new()
@@ -27,11 +28,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	id = p_id
 	is_monster = monster
 	clues = p_clues
-	if id == "shiro":
-		talk = GameData.SHIRO_WAIT
-	else:
-		talk = (GameData.TALK_BAD if "speech" in clues else GameData.TALK_OK).pick_random()
-	for s in ["idle", "blink", "monster"]:
+	for s in ["idle", "blink", "monster", "smile"]:
 		var path := "res://assets/characters/%s/%s.png" % [id, s]
 		if ResourceLoader.exists(path):
 			_tex[s] = load(path)
@@ -46,6 +43,8 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	_mat.set_shader_parameter("center", 0.505 if size.x > 1000 else 0.53)
 	if _tex.has("monster"):
 		_mat.set_shader_parameter("tex2", _tex.monster)
+	if _tex.has("smile"):
+		_mat.set_shader_parameter("tex3", _tex.smile)
 	if not ("shadow" in clues):
 		_add_shadow(k, size, m[1])
 	body.texture = _tex.idle
@@ -106,10 +105,20 @@ func hear_whistle() -> bool:
 	t.tween_property(body, "position:y", 0.0, 0.14)
 	return true
 
-func next_line() -> String:
-	var line: String = talk[talk_index % talk.size()]
-	talk_index += 1
-	return line
+## Đứng cúi mặt cho tới khi người chơi nhìn về phía mình
+func bow_down() -> void:
+	bowed = true
+	_set_param("bow", 1.0)
+
+func raise_head() -> void:
+	if bowed:
+		bowed = false
+		_slide("bow", 1.0, 0.0, 1.9)
+
+func smile(time := 1.2) -> void:
+	if _tex.has("smile") and not smiling:
+		smiling = true
+		_slide("smile", 0.0, 1.0, time)
 
 func reveal() -> void:
 	revealed = true
@@ -125,12 +134,17 @@ func _slide(p: String, from: float, to: float, time: float) -> void:
 	t.tween_method(func(v: float): _set_param(p, v), from, to, time)
 	await t.finished
 
-## Cúi đầu, từ từ ngẩng lên, biến hình, rồi cơ thể cong vặn.
+## Cúi đầu, từ từ ngẩng lên mỉm cười, biến hình, rồi cơ thể cong vặn.
 func transform_slowly() -> void:
 	revealed = true
 	body.modulate = Color.WHITE
-	await _slide("bow", 0.0, 1.0, 0.5)
+	if bowed:
+		bowed = false
+	else:
+		await _slide("bow", 0.0, 1.0, 0.5)
 	await get_tree().create_timer(0.9).timeout
+	# Khi ngẩng lên thì đã mỉm cười
+	smile(0.3)
 	await _slide("bow", 1.0, 0.0, 1.7)
 	await get_tree().create_timer(0.7).timeout
 	_set_param("wind", 1.6)

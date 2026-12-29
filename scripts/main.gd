@@ -13,6 +13,7 @@ var phase := "title"
 var picked: Girl
 var stare := 0.0
 var stare_line := 0
+var talk_id := 0  # tăng lên để hủy câu thoại đang chờ
 
 func _ready() -> void:
 	randomize()
@@ -63,7 +64,9 @@ func _on_action(a: String) -> void:
 					view.target = 0.0
 					hud.buttons.wide.visible = false
 				"talk": _talk()
-				"whistle": _whistle()
+				"answer0": _answer(0)
+				"answer1": _answer(1)
+				"answer2": _answer(2)
 				"one": _open([picked])
 				"all": _open(girls.filter(func(g): return g.state == "waiting"))
 				"none": _leave()
@@ -103,7 +106,7 @@ func _ride_line() -> String:
 		return "Tàu đang lao đi trong đêm. Trong toa chỉ có một mình bạn."
 	if aboard.is_empty():
 		return "Tàu lại chạy tiếp. Toa tàu vẫn trống trơn, chỉ có tiếng bánh sắt."
-	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.NAMES[aboard[-1]]
+	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
 
 func _arrive() -> void:
 	# Chơi lại ga vừa thua: người và quái vật được xáo lại
@@ -129,7 +132,7 @@ func _spawn_girls() -> void:
 		c.shuffle()
 		c = c.slice(0, maxi(1, s.clues)) if roles[i] else []
 		if ids[i] == "shiro":
-			c = ["shadow", "wind"]
+			c = ["shadow", "wind", "whistle"]
 		g.setup(ids[i], roles[i], c)
 		g.position = Vector2(640 + (i - (ids.size() - 1) * 0.5) * 190.0, StationView.FEET_Y)
 		view.actors.add_child(g)
@@ -151,7 +154,12 @@ func _begin_observe() -> void:
 	sounds.heart.volume_db = -10
 	sounds.heart.play()
 	var n := girls.size()
-	hud.say("Ga Nửa Đêm", "Một cô gái đang chờ tàu. Hãy quan sát kỹ trước khi mở cửa." if n == 1 else "%d cô gái đang chờ tàu. Bấm vào từng người để quan sát." % n)
+	hud.say("Ga Nửa Đêm", GameData.ARRIVAL[girls[0].id])
+	hud.buttons.talk.text = "Hỏi chuyện"
+	talk_id += 1
+	for g in girls:
+		if g.id == "shiro":
+			g.bow_down()
 	hud.buttons.none.text = "Không mở cửa"
 	hud.show_choices(true)
 	hud.buttons.wide.visible = false
@@ -168,24 +176,45 @@ func _pick(g: Girl) -> void:
 
 ## Khi nói chuyện thì chuyển sang khung cận
 func _talk() -> void:
+	var g := picked
+	var t: Dictionary = GameData.DIALOGS[g.id][g.turn]
+	talk_id += 1
+	var mine := talk_id
 	view.target = 1.0
-	hud.buttons.wide.visible = true
 	stare = 0.0
-	hud.say(GameData.NAMES[picked.id], "“%s”" % picked.next_line())
+	hud.buttons.talk.visible = false
+	hud.buttons.wide.visible = false
+	g.raise_head()
+	if t.has("ask"):
+		hud.say("Bạn", "“%s”" % t.ask)
+		await get_tree().create_timer(1.3).timeout
+		if mine != talk_id:
+			return
+		if t.has("whistle"):
+			sounds.whistle.play()
+			g.hear_whistle()
+			await get_tree().create_timer(1.3).timeout
+			if mine != talk_id:
+				return
+	hud.say(GameData.NAMES[g.id], "“%s”" % t.line)
+	hud.show_answers(t.choices)
 
-func _whistle() -> void:
-	sounds.whistle.play()
+func _answer(i: int) -> void:
+	var g := picked
+	var list: Array = GameData.DIALOGS[g.id]
+	var c: Array = list[g.turn].choices[i]
+	hud.answers.visible = false
 	stare = 0.0
-	var who: Girl = null
-	for g in girls:
-		if g.state == "waiting" and g.hear_whistle() and (who == null or g == picked):
-			who = g
-	if picked == who:
-		hud.say(GameData.NAMES[who.id], "“%s”" % GameData.WHISTLE_REACT.pick_random())
-	else:
-		hud.say(GameData.NAMES[picked.id], "...")
+	hud.say(GameData.NAMES[g.id], "“%s”" % c[1])
+	if c.size() > 2:
+		g.smile()
+	g.turn = (g.turn + 1) % list.size()
+	hud.buttons.talk.text = "Hỏi lại từ đầu" if g.turn == 0 else "Hỏi tiếp"
+	hud.buttons.talk.visible = true
+	hud.buttons.wide.visible = true
 
 func _open(list: Array) -> void:
+	talk_id += 1
 	phase = "result"
 	hud.show_choices(false)
 	hud.say("", "Cửa tàu mở ra...")
@@ -213,7 +242,7 @@ func _open(list: Array) -> void:
 
 func _board(g: Girl) -> void:
 	g.state = "aboard"
-	hud.say(GameData.NAMES[g.id], "“Cảm ơn bạn đã mở cửa cho mình.”")
+	hud.say(GameData.REAL_NAMES[g.id], "“Cảm ơn anh đã cho tôi lên tàu.”")
 	sounds.chime.play()
 	g.set_focus(true)
 	# Bước lại gần cửa rồi vào toa
@@ -228,6 +257,7 @@ func _board(g: Girl) -> void:
 	await get_tree().create_timer(0.3).timeout
 
 func _leave() -> void:
+	talk_id += 1
 	phase = "leaving"
 	sounds.heart.stop()
 	hud.show_choices(false)
@@ -325,7 +355,7 @@ func _attack(g: Girl) -> void:
 	var why := []
 	for c in g.clues:
 		why.append(GameData.CLUE_TEXT[c])
-	hud.show_card("Bạn đã bị cắn", "%s là quái vật.\nDấu hiệu: %s." % [GameData.NAMES[g.id], ", ".join(why)], "Chơi lại ga này", 0.8)
+	hud.show_card("Bạn đã bị cắn", "%s là linh thể giả dạng.\nDấu hiệu: %s." % [GameData.REAL_NAMES[g.id], ", ".join(why)], "Chơi lại ga này", 0.8)
 
 # --- Khung hình và điều khiển --------------------------------------------
 
@@ -335,7 +365,10 @@ func _status() -> void:
 
 func _process(delta: float) -> void:
 	# Nhìn cô gái kimono trắng đủ lâu thì cô ấy tự lên tiếng
-	if phase == "observe" and picked and picked.id == "shiro" and stare_line < GameData.SHIRO_STARE.size():
+	if phase == "observe" and picked and picked.id == "shiro" and hud.buttons.talk.visible and stare_line < GameData.SHIRO_STARE.size():
+		# Đưa chuột (hoặc chạm) về phía cô ấy thì cô ấy từ từ ngẩng đầu
+		if picked.bowed and stare > 2.0 and absf(view.screen_point(picked).x - get_viewport().get_mouse_position().x) < 90.0 * view.actors.scale.x:
+			picked.raise_head()
 		stare += delta
 		if stare > GameData.STARE_TIME:
 			stare = 0.0
@@ -354,7 +387,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.pressed and phase == "observe":
 			if e.button_index == MOUSE_BUTTON_WHEEL_UP:
 				view.target = 1.0
-				hud.buttons.wide.visible = true
+				hud.buttons.wide.visible = hud.buttons.talk.visible
 			elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				view.target = 0.0
 				hud.buttons.wide.visible = false
@@ -373,7 +406,7 @@ func _click(at: Vector2) -> void:
 	if best and gap < reach:
 		_pick(best)
 		stare = 0.0
-		hud.say(GameData.NAMES[best.id], "“%s”" % best.next_line() if best.id == "shiro" else "Cô ấy đang nhìn bạn qua lớp kính.")
+		best.raise_head()
 
 ## Chỉ có trong bản debug: cho phép kiểm thử tự động đọc trạng thái.
 func _report() -> void:
