@@ -229,6 +229,7 @@ const LEFT_SAYS := {"hong": "Tôi không có thói quen ép buộc người khá
 const ANNOUNCE := "Ga tiếp theo: %s. Tàu sắp vào ga."
 ## Lối vào riêng ở màn hình đầu: bắt đầu từ chặng của Diệp Hồng, Thanh Dao đã có sẵn trên tàu,
 ## và khi có cả hai người thì cú phối hợp chắc chắn xảy ra
+## (trừ ga của Hỷ Nương: Thanh Dao không ra tay để xem trọn đoạn cô ấy lên tàu)
 const SHORTCUT_GIRL := "hong"
 const SHORTCUT_ABOARD := ["dao"]
 const SHORTCUT_TEXT := "Vào thẳng chặng Diệp Hồng"

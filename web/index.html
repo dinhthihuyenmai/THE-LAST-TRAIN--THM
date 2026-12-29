@@ -54,7 +54,7 @@ if (EMBED && location.protocol === 'file:' && window.AudioWorklet) {
 const msg = document.getElementById('msg'), bar = document.querySelector('#bar i');
 // Lỗi khi tải thì báo ra màn hình, không để người chơi chờ mãi
 window.addEventListener('unhandledrejection', (e) => { if (document.getElementById('load')) msg.textContent = 'Không tải được game, hãy tải lại trang. (' + (e.reason && e.reason.message || e.reason) + ')'; });
-const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19884612,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19884644,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
 const missing = Engine.getMissingFeatures({threads: false});
 if (missing.length) msg.textContent = 'Trình duyệt này thiếu: ' + missing.join(', ');
 else engine.startGame({onProgress: (a, b) => { if (b > 0) bar.style.width = Math.min(100, a / b * 100) + '%'; }})

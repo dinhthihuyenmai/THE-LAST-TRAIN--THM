@@ -232,8 +232,12 @@ func _begin_observe() -> void:
 	if "dao" in aboard and girls.any(func(g): return g.is_monster):
 		if randf() < GameData.DAO_CHANCE:
 			skill = GameData.DAO_SKILLS.pick_random()
-		if sure and "hong" in aboard:
-			skill = "seal"
+		if sure:
+			# Lối riêng: để yên cho Hỷ Nương lên tàu, còn quái vật khác thì chắc chắn có cú phối hợp
+			if girls[0].id == "hy":
+				skill = ""
+			elif "hong" in aboard:
+				skill = "seal"
 		if OS.is_debug_build() and OS.has_feature("web"):
 			skill = _debug_param("skill") if _debug_param("skill") else skill
 	_warn(3.2)
