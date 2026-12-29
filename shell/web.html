@@ -26,7 +26,10 @@ const EMBED = window.EMBED || null, real = window.fetch.bind(window);
 const unpack = async (id) => {
   const s = atob(id.endsWith('.txt') ? await (await real(id)).text() : document.getElementById(id).textContent), a = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
-  return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+  // Giải nén thẳng vào bộ nhớ: vài trình duyệt không tạo được Blob cỡ hàng chục MB
+  const d = new DecompressionStream('gzip'), w = d.writable.getWriter();
+  w.write(a).then(() => w.close());
+  return new Response(d.readable).arrayBuffer();
 };
 window.fetch = async (u, o) => {
   const name = String(u.url || u).split('/').pop().split('?')[0];
@@ -40,7 +43,7 @@ if (EMBED && location.protocol === 'file:' && window.AudioWorklet) {
     const id = EMBED[String(u).split('/').pop()];
     if (!id) return add.call(this, u, o);
     // Mở bằng file:// thì blob: bị chặn, nên dùng data:
-    return add.call(this, 'data:text/javascript;charset=utf-8,' + encodeURIComponent(await (await unpack(id)).text()), o);
+    return add.call(this, 'data:text/javascript;charset=utf-8,' + encodeURIComponent(new TextDecoder().decode(await unpack(id))), o);
   };
 }
 }
@@ -49,6 +52,8 @@ if (EMBED && location.protocol === 'file:' && window.AudioWorklet) {
 <script>
 {
 const msg = document.getElementById('msg'), bar = document.querySelector('#bar i');
+// Lỗi khi tải thì báo ra màn hình, không để người chơi chờ mãi
+window.addEventListener('unhandledrejection', (e) => { if (document.getElementById('load')) msg.textContent = 'Không tải được game, hãy tải lại trang. (' + (e.reason && e.reason.message || e.reason) + ')'; });
 const engine = new Engine($GODOT_CONFIG);
 const missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
 if (missing.length) msg.textContent = 'Trình duyệt này thiếu: ' + missing.join(', ');
