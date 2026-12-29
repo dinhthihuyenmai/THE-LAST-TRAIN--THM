@@ -6,9 +6,6 @@ extends Node2D
 const META := {
 	"yuki": [70, 1712, 472.0],
 	"shiro": [86, 1675, 458.0],
-	"sora": [18, 1645, 466.0],
-	"elise": [22, 1645, 456.0],
-	"gin": [22, 1645, 460.0],
 }
 var id := ""
 var is_monster := false
@@ -19,6 +16,7 @@ var state := "waiting"  # waiting, aboard
 var revealed := false
 var body := Sprite2D.new()
 var height := 460.0
+var mirror := Sprite2D.new()
 var _mat := ShaderMaterial.new()
 var _tex := {}
 var _blink := 0.0
@@ -61,7 +59,6 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 
 ## Bóng dưới chân và hình phản chiếu trên nền gạch ướt
 func _add_shadow(k: float, size: Vector2, feet: float) -> void:
-	var mirror := Sprite2D.new()
 	mirror.texture = _tex.idle
 	mirror.centered = false
 	mirror.offset = Vector2(-size.x * 0.505, -feet)

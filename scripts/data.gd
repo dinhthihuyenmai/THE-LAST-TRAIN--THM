@@ -1,7 +1,9 @@
 class_name GameData
 ## Nội dung và các con số cân bằng. Muốn đổi lời thoại hay độ khó thì sửa ở đây.
 
-const TRAVEL_TIME := 8.0
+## Mỗi chặng: ngồi trong toa bấy nhiêu giây, rồi nhìn ra cửa trong mưa bấy nhiêu giây
+const CAR_TIME := 5.0
+const RAIN_TIME := 3.5
 
 ## Mỗi lần dừng: ai có thể đứng chờ, tối thiểu/tối đa bao nhiêu quái vật,
 ## và mỗi quái vật lộ bao nhiêu manh mối. Quái vật luôn có ít nhất một manh mối.
@@ -10,15 +12,11 @@ const STOPS := [
 	{"girls": ["yuki"], "min_monsters": 0, "max_monsters": 0, "clues": 0},
 	# Chặng 2: cô gái váy trắng (Sadako), luôn là quái vật
 	{"girls": ["shiro"], "min_monsters": 1, "max_monsters": 1, "clues": 2},
-	{"girls": ["sora", "elise", "gin"], "min_monsters": 1, "max_monsters": 2, "clues": 1},
 ]
 
 const NAMES := {
 	"yuki": "Cô gái Nhật Bản",
 	"shiro": "Cô gái váy trắng",
-	"sora": "Cô gái đeo kính",
-	"elise": "Cô gái tóc vàng",
-	"gin": "Cô gái tóc bạc",
 }
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.

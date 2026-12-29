@@ -1,55 +1,22 @@
-extends Node3D
+extends Node
 ## Vòng chơi: tàu chạy, dừng ga, quan sát, quyết định, kết quả.
 
-const EYE := Vector3(0, 1.45, 0.6)
-const FOV_TRAVEL := 58.0
-
-var car := TrainCar.new()
-var outside := Outside.new()
+var ride := RideView.new()
 var hud := Hud.new()
 var view := StationView.new()
-var cam := Camera3D.new()
 var sounds := {}
 var girls: Array[Girl] = []
-var aboard: Array[Passenger] = []
+var aboard: Array[String] = []
 var stop := 0
 var left_behind := 0
 var phase := "title"
 var picked: Girl
-var yaw := 0.0
-var pitch := 0.0
-var fov := FOV_TRAVEL
-var speed := 0.0
 var stare := 0.0
 var stare_line := 0
-var _press := Vector2.ZERO
-var _drag := false
 
 func _ready() -> void:
 	randomize()
-	var we := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("2a2148")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("8d83c4")
-	env.ambient_light_energy = 0.55
-	env.fog_enabled = true
-	env.fog_light_color = Color("4a3b6e")
-	env.fog_density = 0.018
-	we.environment = env
-	add_child(we)
-	var moon := DirectionalLight3D.new()
-	moon.rotation_degrees = Vector3(-40, 155, 0)
-	moon.light_color = Color("a9a5ff")
-	moon.light_energy = 0.35
-	add_child(moon)
-	add_child(outside)
-	add_child(car)
-	cam.position = EYE
-	cam.near = 0.05
-	cam.far = 160
-	add_child(cam)
+	add_child(ride)
 	add_child(view)
 	add_child(hud)
 	hud.action.connect(_on_action)
@@ -62,7 +29,7 @@ func _ready() -> void:
 		p.stream = st
 		add_child(p)
 		sounds[n] = p
-	speed = 9.0
+	ride.speed = 9.0
 	hud.show_card("The Last Train", "Chuyến tàu cuối cùng\n\nĐưa đúng người lên tàu... hoặc đối mặt với cơn ác mộng.", "Bấm để bắt đầu", 0.5)
 
 func _on_action(a: String) -> void:
@@ -82,12 +49,13 @@ func _on_action(a: String) -> void:
 				_arrive()
 		"end":
 			if a == "card":
-				for g in aboard:
-					g.queue_free()
+				ride.clear_people()
+				ride.show_scene("car")
 				aboard.clear()
 				stop = 0
 				left_behind = 0
 				hud.hide_card()
+				sounds.ambient.volume_db = 0.0
 				_travel()
 		"observe":
 			match a:
@@ -104,26 +72,38 @@ func _on_action(a: String) -> void:
 
 func _travel() -> void:
 	phase = "travel"
-	fov = FOV_TRAVEL
 	_status()
-	hud.say("", "Tàu đang lao đi trong đêm. Kéo chuột để nhìn quanh toa." if stop == 0 else "Tàu lại chạy tiếp. Hành khách của bạn đang ở phía cuối toa.")
+	hud.say("", _ride_line())
 	var t := create_tween()
-	t.tween_property(self, "speed", 16.0, 2.0)
-	await get_tree().create_timer(GameData.TRAVEL_TIME - 3.0).timeout
+	t.tween_property(ride, "speed", 16.0, 2.0)
+	await get_tree().create_timer(GameData.CAR_TIME).timeout
+	await hud.fade(1.0, 0.35)
+	ride.show_scene("night")
+	hud.say("", "Trời đổ mưa. Ngoài cửa kính chỉ còn vài ngọn đèn thưa thớt.")
+	await hud.fade(0.0, 0.5)
+	await get_tree().create_timer(GameData.RAIN_TIME).timeout
 	hud.say("", "Phía trước có ánh đèn. Tàu đang chậm lại...")
 	_clear_girls()
 	_spawn_girls()
 	phase = "braking"
-	create_tween().tween_property(self, "speed", 3.0, 2.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(ride, "speed", 3.0, 2.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 	create_tween().tween_property(sounds.train, "volume_db", -30.0, 3.2)
 	await get_tree().create_timer(2.6).timeout
 	await hud.fade(1.0, 0.45)
 	sounds.train.stop()
-	speed = 0.0
+	ride.speed = 0.0
+	ride.visible = false
 	view.reset()
 	view.visible = true
 	_begin_observe()
 	await hud.fade(0.0, 0.8)
+
+func _ride_line() -> String:
+	if stop == 0:
+		return "Tàu đang lao đi trong đêm. Trong toa chỉ có một mình bạn."
+	if aboard.is_empty():
+		return "Tàu lại chạy tiếp. Toa tàu vẫn trống trơn, chỉ có tiếng bánh sắt."
+	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.NAMES[aboard[-1]]
 
 func _arrive() -> void:
 	# Chơi lại ga vừa thua: người và quái vật được xáo lại
@@ -242,17 +222,10 @@ func _board(g: Girl) -> void:
 	t.tween_property(g, "position:y", 860.0, 1.1)
 	t.tween_property(g, "modulate:a", 0.0, 0.35).set_delay(0.8)
 	await t.finished
-	var p := Passenger.new()
-	p.setup(g.id)
-	p.position = _seat_for(aboard.size())
-	car.add_child(p)
-	aboard.append(p)
+	ride.add_passenger(g.id)
+	aboard.append(g.id)
 	_status()
 	await get_tree().create_timer(0.3).timeout
-
-func _seat_for(i: int) -> Vector3:
-	var side := -1.0 if i % 2 == 0 else 1.0
-	return Vector3(side * (2.1 + (i >> 1) * 0.65), 0, 0.35 - (i >> 1) * 0.3)
 
 func _leave() -> void:
 	phase = "leaving"
@@ -284,18 +257,30 @@ func _leave() -> void:
 	create_tween().tween_property(sounds.train, "volume_db", 0.0, 2.5)
 	await hud.fade(1.0, 0.6)
 	view.visible = false
-	speed = 5.0
-	yaw = 0.0
-	pitch = 0.0
-	hud.fade(0.0, 0.8)
-	await get_tree().create_timer(1.2).timeout
+	ride.show_scene("car")
+	ride.visible = true
+	ride.speed = 5.0
 	stop += 1
-	if stop >= GameData.STOPS.size():
-		_clear_girls()
-		phase = "end"
-		hud.show_card("Trời sáng rồi", "Bạn đã sống sót qua đêm nay.\nĐã cứu: %d người.   Bỏ lại: %d người." % [aboard.size(), left_behind], "Đi chuyến nữa")
-	else:
+	if stop < GameData.STOPS.size():
+		hud.fade(0.0, 0.8)
 		_travel()
+	else:
+		_dawn()
+
+## Đoạn kết: đêm đã qua, trời sáng ngoài cửa sổ
+func _dawn() -> void:
+	phase = "dawn"
+	_clear_girls()
+	hud.box.visible = false
+	ride.show_scene("dawn")
+	create_tween().tween_property(ride, "speed", 9.0, 2.0)
+	create_tween().tween_property(sounds.ambient, "volume_db", -24.0, 2.0)
+	await get_tree().create_timer(0.5).timeout
+	await hud.fade(0.0, 2.0)
+	hud.say("", "Mưa đã tạnh. Những tia nắng đầu tiên lọt qua cửa kính.")
+	await get_tree().create_timer(3.5).timeout
+	phase = "end"
+	hud.show_card("Trời sáng rồi", "Bạn đã sống sót qua đêm nay.\nĐã cứu: %d người.   Bỏ lại: %d người." % [aboard.size(), left_behind], "Đi chuyến nữa", 0.5)
 
 # --- Quái vật lao tới -----------------------------------------------------
 
@@ -349,8 +334,6 @@ func _status() -> void:
 	hud.saved.text = "Hành khách: %d" % aboard.size()
 
 func _process(delta: float) -> void:
-	if speed > 0.0 and phase in ["title", "travel", "braking", "leaving", "end"]:
-		outside.advance(speed * delta)
 	# Nhìn cô gái kimono trắng đủ lâu thì cô ấy tự lên tiếng
 	if phase == "observe" and picked and picked.id == "shiro" and stare_line < GameData.SHIRO_STARE.size():
 		stare += delta
@@ -358,31 +341,15 @@ func _process(delta: float) -> void:
 			stare = 0.0
 			hud.say(GameData.NAMES[picked.id], "“%s”" % GameData.SHIRO_STARE[stare_line])
 			stare_line += 1
-	var target := fov
-	var size := get_viewport().get_visible_rect().size
-	if size.x < size.y:
-		target = minf(target * 1.35, 80.0)
-	cam.fov = lerpf(cam.fov, target, 1.0 - exp(-delta * 2.6))
-	var time := Time.get_ticks_msec() * 0.001
-	var sway := clampf(speed / 16.0, 0.0, 1.0)
-	cam.position = EYE + Vector3(0, sin(time * 9.0) * 0.004, sin(time * 2.1) * 0.006) * sway
-	var base_pitch := -0.03
-	var k := 1.0 - exp(-delta * 9.0)
-	cam.rotation.y = lerp_angle(cam.rotation.y, yaw, k)
-	cam.rotation.x = lerpf(cam.rotation.x, pitch + base_pitch, k)
-	cam.rotation.z = sin(time * 1.7) * 0.004 * sway
 	if OS.is_debug_build() and OS.has_feature("web"):
 		_report()
 
 func _unhandled_input(e: InputEvent) -> void:
-	if phase in ["title", "over", "end"]:
+	if phase in ["title", "over", "dawn", "end"]:
 		return
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
-			if e.pressed:
-				_press = e.position
-				_drag = false
-			elif not _drag and phase == "observe":
+			if e.pressed and phase == "observe":
 				_click(e.position)
 		elif e.pressed and phase == "observe":
 			if e.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -391,13 +358,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				view.target = 0.0
 				hud.buttons.wide.visible = false
-	elif e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		if e.position.distance_to(_press) > 8.0:
-			_drag = true
-		if _drag and not view.visible:
-			var s := deg_to_rad(cam.fov) / get_viewport().get_visible_rect().size.y
-			yaw += e.relative.x * s
-			pitch = clampf(pitch + e.relative.y * s, -0.7, 0.6)
 
 func _click(at: Vector2) -> void:
 	var best: Girl = null

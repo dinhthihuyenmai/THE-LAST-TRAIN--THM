@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnxaajg3vdx3b"
-path="res://.godot/imported/sakura.png-fd393d7519eca836bc21f23e218f1996.ctex"
+uid="uid://bp2hgx6nmw8py"
+path="res://.godot/imported/ride_dawn.png-8dfab7499211ffd9d372c07c3cf3bb5b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/scenery/sakura.png"
-dest_files=["res://.godot/imported/sakura.png-fd393d7519eca836bc21f23e218f1996.ctex"]
+source_file="res://assets/scenery/ride_dawn.png"
+dest_files=["res://.godot/imported/ride_dawn.png-8dfab7499211ffd9d372c07c3cf3bb5b.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
