@@ -71,7 +71,8 @@ func show_scene(id: String) -> void:
 
 func add_passenger(id: String) -> void:
 	var g := Girl.new()
-	g.setup(id, false, [])
+	# Có ảnh riêng cho lúc đứng trên tàu thì dùng ảnh đó
+	g.setup(id + "_ride" if Girl.META.has(id + "_ride") else id, false, [])
 	g.mirror.visible = false
 	g._set_param("wind", 0.25)
 	g.body.modulate = SCENES[scene].tint

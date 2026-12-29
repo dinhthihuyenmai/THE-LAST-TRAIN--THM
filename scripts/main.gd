@@ -161,7 +161,7 @@ func _ride_line() -> String:
 	if aboard[-1] == "dao":
 		return "Tàu lại chạy tiếp. Thanh Dao đứng lặng dưới ánh đèn, tay vẫn cầm kiếm."
 	if aboard[-1] == "hong":
-		return "Tàu lại chạy tiếp. Diệp Hồng lặng lẽ nhìn ra màn đêm, tay không rời thanh kiếm."
+		return "Tàu lại chạy tiếp. Diệp Hồng khoanh tay, lặng lẽ nhìn ra màn đêm."
 	if aboard[-1] == "tuyet":
 		return "Tàu lại chạy tiếp. Mộ Dung Tuyết ôm đàn đứng bên cửa sổ, khẽ nhìn về phía đường ray."
 	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
@@ -280,8 +280,8 @@ func _talk() -> void:
 	g.raise_head()
 	if g.id in ["dao", "hong"]:
 		g.stop_smiling()
-	if g.id == "hy":
-		g.express("")
+	if g.id in ["hy", "tuyet"]:
+		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
 	if t.has("ask"):
@@ -473,6 +473,8 @@ func _board(g: Girl) -> void:
 	var lines: Array = GameData.BOARD_LINES[g.id]
 	if g.id == "hong":
 		g.stop_smiling()
+	if g.id == "tuyet":
+		g.express("")
 	for i in lines.size():
 		if i > 0:
 			await _wait(2.6)
@@ -519,6 +521,7 @@ func _leave() -> void:
 			else:
 				humans += 1
 				if g.id == "tuyet":
+					g.express("sad")
 					_play_zither(-9.0)
 				elif GameData.LEFT_LINES.has(g.id):
 					g.nod()

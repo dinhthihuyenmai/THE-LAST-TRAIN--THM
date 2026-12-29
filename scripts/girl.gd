@@ -10,7 +10,8 @@ const META := {
 	"hong": [6, 1530, 476.0],
 	"hy": [10, 1640, 476.0],
 	"bach": [12, 1530, 478.0],
-	"tuyet": [8, 1528, 476.0],
+	"tuyet": [4, 1531, 476.0],
+	"hong_ride": [7, 1526, 476.0],  # Diệp Hồng khoanh tay khi đứng trên tàu
 	"kuchi": [56, 1770, 466.0],
 }
 ## Vị trí mảnh khuôn mặt trong ảnh, và điểm khẩu trang còn vướng vào ngón tay
