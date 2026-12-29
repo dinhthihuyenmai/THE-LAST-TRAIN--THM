@@ -84,14 +84,16 @@ func _process(delta: float) -> void:
 	var time := Time.get_ticks_msec() * 0.001
 	var shake := Vector2(sin(time * 2.1) * 1.2, sin(time * 9.0) * 1.0) * pace
 	world.scale = Vector2(s, s)
-	world.position = view * 0.5 - SIZE * 0.5 * s - _look * SIZE * 0.03 * s + shake
+	# Màn hình dẹt: giữ trọn phần trên của ảnh, chỉ cắt bớt sàn tàu nằm sau khung thoại
+	var corner := Vector2(view.x * 0.5 - SIZE.x * 0.5 * s, -0.0175 * SIZE.y * s)
+	world.position = corner - _look * SIZE * 0.03 * s + shake
 	var left := -world.position.x / s
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
-			# Đứng giữa toa, thấy cả người, bàn chân không bị khung thoại che
-			var floor_y := minf(608.0, (view.y - 146.0 - world.position.y) / s)
-			g.scale = Vector2.ONE * 325.0 / g.height
+			# Đứng trên sàn toa; càng lùi về cuối toa thì càng nhỏ (đường chân trời ở y = 326)
+			var floor_y := clampf((view.y - 146.0 - world.position.y) / s, 552.0, 608.0)
+			g.scale = Vector2.ONE * 1.15 * (floor_y - 326.0) / g.height
 			g.position = Vector2(815.0 + i * 95.0, floor_y)
 			g.rotation = 0.0
 			continue

@@ -24,10 +24,25 @@ func _ready() -> void:
 	back.add_child(_rain_sheet(0.22))
 	front.add_child(door)
 	_build_door()
-	front.add_child(_picture("res://assets/scenery/train_frame.png"))
+	var frame := _picture("res://assets/scenery/train_frame.png")
+	frame.material = ShaderMaterial.new()
+	frame.material.shader = load("res://assets/shaders/wide.gdshader")
+	extend_sides(frame)
+	front.add_child(frame)
 	for n in [back, actors, front]:
 		root.add_child(n)
 	visible = false
+
+## Tỉ lệ để thấy trọn chiều cao ảnh; màn hình quá rộng thì mới cắt bớt trên dưới
+static func fit(view: Vector2) -> float:
+	return maxf(view.y / SIZE.y, view.x / (SIZE.x * 1.4))
+
+## Cho ảnh dài thêm hai bên, shader lo phần soi gương
+static func extend_sides(s: Sprite2D) -> void:
+	var t := s.texture.get_size()
+	s.region_enabled = true
+	s.region_rect = Rect2(-t.x * 0.25, 0, t.x * 1.5, t.y)
+	s.offset = Vector2(-t.x * 0.25, 0)
 
 func _picture(path: String) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -95,7 +110,8 @@ func _process(delta: float) -> void:
 	close = lerpf(close, target, 1.0 - exp(-delta * 4.0))
 	var k := smoothstep(0.0, 1.0, close)
 	var view := root.size
-	var base := maxf(view.x / SIZE.x, view.y / SIZE.y)
+	var base := fit(view)
+	var cover := maxf(view.x / SIZE.x, view.y / SIZE.y)
 	var mid := view * 0.5
 	if shake > 0.0:
 		mid += Vector2(randf_range(-14, 14), randf_range(-14, 14)) * shake
@@ -106,8 +122,8 @@ func _process(delta: float) -> void:
 	# Sân ga: không phóng nhỏ hơn 2 lần khi cận để khung cửa vẽ sẵn không lọt vào
 	var zb := lerpf(1.0, 2.05, k)
 	var bc := wide.lerp(Vector2(clampf(look.x, 645, 678), 318), k)
-	_place(back, base * zb, bc, mid)
-	_place(front, base * lerpf(1.0, 2.6, k), wide.lerp(Vector2(662, 330), k), mid)
+	_place(back, lerpf(base, cover, k) * zb, bc, mid)
+	_place(front, lerpf(base, cover, k) * lerpf(1.0, 2.6, k), wide.lerp(Vector2(662, 330), k), mid)
 	# Nhân vật: cận từ đỉnh đầu tới khoảng giữa đùi, lệch trái để chừa chỗ cho nút bấm
 	var za := base * lerpf(1.0, 2.35, k)
 	var from := mid - wide * base

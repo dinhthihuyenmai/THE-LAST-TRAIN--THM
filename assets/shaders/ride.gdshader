@@ -25,15 +25,16 @@ float drops(vec2 p, float cols, float speed, float len) {
 	return smoothstep(0.12, 0.0, f) * smoothstep(1.0 - len, 1.0, y) * step(0.5, hash(id + 3.0));
 }
 void fragment() {
-	vec2 p = UV * vec2(1344.0, 756.0);
+	vec2 uv = UV;
+	vec2 p = uv * vec2(1344.0, 756.0);
 	float m = 0.0;
 	for (int i = 0; i < 6; i++) m = max(m, inside(p, panes[i], 28.0));
 	m *= 1.0 - inside(p, poster, 4.0);
 	// Phong cảnh rung nhẹ theo nhịp tàu
-	vec2 sway = vec2(sin(TIME * 1.3) * 1.5, sin(TIME * 8.0) * 0.8) * blur * (car > 0.5 ? texture(mask, UV).r : m);
-	vec3 c = texture(TEXTURE, UV + sway / vec2(1344.0, 756.0)).rgb;
+	vec2 sway = vec2(sin(TIME * 1.3) * 1.5, sin(TIME * 8.0) * 0.8) * blur * (car > 0.5 ? texture(mask, uv).r : m);
+	vec3 c = texture(TEXTURE, uv + sway / vec2(1344.0, 756.0)).rgb;
 	if (car > 0.5) {
-		m = texture(mask, UV).r;
+		m = texture(mask, uv).r;
 		// Hai bên cửa sổ lướt ra ngoài theo phối cảnh, điểm tụ ở (570, 326)
 		vec2 d = vec2(abs(p.x - 570.0), p.y - 326.0);
 		float z = log(max(d.x, 1.0)) * 1.1 - travel / 1500.0 + step(p.x, 570.0) * 0.45;
