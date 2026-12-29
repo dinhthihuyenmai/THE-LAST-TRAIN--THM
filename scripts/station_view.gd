@@ -5,6 +5,8 @@ extends CanvasLayer
 
 const SIZE := Vector2(1344, 756)
 const FEET_Y := 592.0
+const SAKURA_ZOOM := 1.1
+const SAKURA_AT := Vector2(308 - 680 * 1.1, 592 - 540 * 1.1)
 var root := Control.new()
 var back := Node2D.new()
 var actors := Node2D.new()
@@ -14,14 +16,35 @@ var close := 0.0       # 0: thấy cả người, 1: khung cận khi nói chuy�
 var target := 0.0
 var look := Vector2(655, 330)
 var shake := 0.0
+var away := 0.0        # tàu đã rời ga bao xa khi nhìn lại qua cửa sổ
+var looking_back := false
+var _pics := {}
+var _rain: ColorRect
+var _petals := CPUParticles2D.new()
 
 func _ready() -> void:
 	layer = 0
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	back.add_child(_picture("res://assets/scenery/station_rain.png"))
-	back.add_child(_rain_sheet(0.22))
+	_pics.midnight = _picture("res://assets/scenery/station_rain.png")
+	# Ga Sakuragawa: ảnh 1405x736, đặt sao cho mép sân ga nằm dưới chân nhân vật
+	_pics.sakuragawa = _picture("res://assets/scenery/station_sakuragawa.png")
+	_pics.sakuragawa.scale = Vector2.ONE * SAKURA_ZOOM * 1405.0 / _pics.sakuragawa.texture.get_width()
+	_pics.sakuragawa.position = SAKURA_AT
+	# Ga làng cổ: ảnh cắt phần ngoài cửa, đẩy lên để chân nhân vật đứng trên sân ga
+	_pics.village = _picture("res://assets/scenery/station_village.png")
+	_pics.village.scale = Vector2(0.5, 0.5)
+	_pics.village.position = Vector2(280, 50)
+	_pics.lantern = _picture("res://assets/scenery/station_lantern.png")
+	_pics.lantern.scale = Vector2(0.5, 0.5)
+	_pics.lantern.position = Vector2(280, 50)
+	for p in _pics.values():
+		back.add_child(p)
+	_rain = _rain_sheet(0.22)
+	back.add_child(_rain)
+	_add_petals()
+	set_station("midnight")
 	front.add_child(door)
 	_build_door()
 	var frame := _picture("res://assets/scenery/train_frame.png")
@@ -91,7 +114,56 @@ func move_door(open: bool) -> void:
 	t.tween_property(door, "position:x", -730.0 if open else 0.0, 0.8)
 	await t.finished
 
+func set_station(id: String) -> void:
+	for k in _pics:
+		_pics[k].visible = k == id
+	var rainy := id in ["midnight", "lantern"]
+	_petals.visible = not rainy
+	_rain.material.set_shader_parameter("strength", 0.22 if rainy else 0.09)
+
+## Cánh hoa anh đào rơi chéo qua sân ga
+func _add_petals() -> void:
+	var g := GradientTexture2D.new()
+	g.width = 16
+	g.height = 16
+	g.fill = GradientTexture2D.FILL_RADIAL
+	g.fill_from = Vector2(0.5, 0.5)
+	g.fill_to = Vector2(1.0, 0.5)
+	g.gradient = Gradient.new()
+	g.gradient.offsets = PackedFloat32Array([0.0, 0.75, 1.0])
+	g.gradient.colors = PackedColorArray([Color("f3c3dc"), Color("d99abf"), Color(0.85, 0.6, 0.75, 0.0)])
+	_petals.texture = g
+	_petals.amount = 26
+	_petals.lifetime = 9.0
+	_petals.preprocess = 9.0
+	_petals.position = Vector2(760, 70)
+	_petals.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_petals.emission_rect_extents = Vector2(420, 10)
+	_petals.direction = Vector2(-0.35, 1)
+	_petals.spread = 12.0
+	_petals.gravity = Vector2(-3, 4)
+	_petals.initial_velocity_min = 45.0
+	_petals.initial_velocity_max = 85.0
+	_petals.angle_max = 360.0
+	_petals.angular_velocity_min = -90.0
+	_petals.angular_velocity_max = 90.0
+	_petals.scale_amount_min = 0.22
+	_petals.scale_amount_max = 0.5
+	back.add_child(_petals)
+
+## Nhìn lại qua cửa sổ khi tàu đã chạy: cả nhà ga lùi xa dần, cô ấy vẫn đứng đó
+func look_back(g: Girl) -> void:
+	looking_back = true
+	away = 0.0
+	close = 0.0
+	target = 0.0
+	door.position.x = 0
+	g.scale = Vector2.ONE * 0.44
+	create_tween().tween_property(self, "away", 1.0, 5.0).set_trans(Tween.TRANS_SINE)
+
 func reset() -> void:
+	looking_back = false
+	away = 0.0
 	door.position.x = 0
 	close = 0.0
 	target = 0.0
@@ -122,6 +194,13 @@ func _process(delta: float) -> void:
 	# Sân ga: không phóng nhỏ hơn 2 lần khi cận để khung cửa vẽ sẵn không lọt vào
 	var zb := lerpf(1.0, 2.05, k)
 	var bc := wide.lerp(Vector2(clampf(look.x, 645, 678), 318), k)
+	if _pics.sakuragawa.visible:
+		# Lùi ra hơn một chút để thấy trọn biển tên ga
+		zb = lerpf(1.0, 1.5, k)
+		bc = wide.lerp(Vector2(655, 300), k)
+	if looking_back:
+		_look_back(base, mid, wide)
+		return
 	_place(back, lerpf(base, cover, k) * zb, bc, mid)
 	_place(front, lerpf(base, cover, k) * lerpf(1.0, 2.6, k), wide.lerp(Vector2(662, 330), k), mid)
 	# Nhân vật: cận từ đỉnh đầu tới khoảng giữa đùi, lệch trái để chừa chỗ cho nút bấm
@@ -133,6 +212,17 @@ func _process(delta: float) -> void:
 	if k < 1.0 and view.x / SIZE.x < view.y / SIZE.y:
 		# Màn hình dọc: giữ nhân vật đang chọn ở giữa
 		actors.position.x = lerpf(from.x, to.x, k)
+
+func _look_back(base: float, mid: Vector2, wide: Vector2) -> void:
+	_place(front, base, wide, mid)
+	# Điểm đứng của cô ấy trên sân ga trong ảnh gốc (890, 512)
+	var stand := SAKURA_AT + Vector2(890, 512) * SAKURA_ZOOM
+	var z := lerpf(0.94, 0.835, away)
+	var at := mid + (Vector2(lerpf(700, 800, away), lerpf(560, 552, away)) - wide) * base
+	back.scale = Vector2.ONE * base * z
+	back.position = at - stand * base * z
+	actors.scale = back.scale
+	actors.position = at - Vector2(640, FEET_Y) * base * z
 
 func _place(n: Node2D, s: float, c: Vector2, mid: Vector2) -> void:
 	n.scale = Vector2(s, s)

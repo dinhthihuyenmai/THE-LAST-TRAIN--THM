@@ -10,6 +10,8 @@ uniform float contort = 0.0;
 uniform float seed = 0.0;
 uniform float aspect = 0.75;
 uniform float center = 0.505;
+uniform float stop_at = -1.0; // >= 0: bị phong ấn, đứng yên tại thời điểm đó
+uniform float one_side = 0.0; // 1: chỉ tóc bên trái bay
 
 vec4 inside(vec4 c, vec2 uv) {
 	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) c.a = 0.0;
@@ -24,10 +26,10 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = UV;
-	float t = TIME + seed;
+	float t = (stop_at >= 0.0 ? stop_at : TIME) + seed;
 	float px = (uv.x - center) * aspect;
 	// Tóc và dải lụa hai bên lay động; mặt, thân và tay đứng yên
-	float side = smoothstep(0.075, 0.15, abs(px) - max(uv.y - 0.2, 0.0) * 0.12);
+	float side = (1.0 - one_side * step(0.0, px)) * smoothstep(0.075, 0.15, abs(px) - max(uv.y - 0.2, 0.0) * 0.12);
 	float hair = side * smoothstep(0.08, 0.2, uv.y) * (1.0 - smoothstep(0.42, 0.6, uv.y));
 	uv.x += wind * hair * (sin(t * 2.3 - uv.y * 16.0) * 0.009 + sin(t * 3.7 - uv.y * 27.0) * 0.004 + 0.005) / aspect;
 	// Cúi đầu: đầu hạ xuống và ngắn lại, mặt chìm vào bóng tối

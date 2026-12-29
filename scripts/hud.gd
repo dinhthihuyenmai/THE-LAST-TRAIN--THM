@@ -25,6 +25,7 @@ var card_text := Label.new()
 var card_button := Button.new()
 var scare := TextureRect.new()
 var flash := ColorRect.new()
+var portrait := TextureRect.new()  # người trên tàu đang nói, hiện cạnh khung thoại
 
 func _ready() -> void:
 	var theme := Theme.new()
@@ -71,6 +72,18 @@ func _ready() -> void:
 	box.offset_right = -340
 	box.offset_top = -134
 	box.offset_bottom = -22
+
+	portrait.texture = load("res://assets/characters/dao/face.png")
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	portrait.offset_left = 40
+	portrait.offset_right = 240
+	portrait.offset_top = -320
+	portrait.offset_bottom = -134
+	portrait.visible = false
+	root.add_child(portrait)
 
 	choices.add_theme_constant_override("separation", 8)
 	root.add_child(choices)
@@ -160,7 +173,8 @@ func _shade(l: Label) -> void:
 	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
 	l.add_theme_constant_override("shadow_offset_y", 2)
 
-func say(who: String, text: String) -> void:
+func say(who: String, text: String, with_face := false) -> void:
+	portrait.visible = with_face
 	box.visible = true
 	speaker.text = who
 	speaker.visible = who != ""

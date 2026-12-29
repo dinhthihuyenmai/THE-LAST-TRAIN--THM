@@ -2,6 +2,10 @@
 
 Game kinh dị nhẹ góc nhìn thứ nhất: bạn lái chuyến tàu đêm và quyết định mở cửa cho ai. Làm bằng Godot 4.7, chạy trên web.
 
+## Các chặng
+
+1. Yuki (con người), 2. Sadako, 3. Kuchisake-onna, 4. Thanh Dao (con người, đạo sĩ), 5. Bạch Linh (hồ ly tinh).
+
 ## Chơi và sửa
 
 - Mở thư mục này bằng Godot 4.7 (Import > `project.godot`) rồi bấm F5.
