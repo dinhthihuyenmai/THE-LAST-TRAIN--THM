@@ -4,7 +4,7 @@ Game kinh dị nhẹ góc nhìn thứ nhất: bạn lái chuyến tàu đêm và
 
 ## Các chặng
 
-1. Yuki (con người), 2. Sadako, 3. Kuchisake-onna, 4. Thanh Dao (con người, đạo sĩ), 5. Diệp Hồng (con người, săn yêu quái), 6. Hỷ Nương (cô dâu ma), 7. Bạch Linh (hồ ly tinh).
+1. Yuki (con người), 2. Sadako, 3. Kuchisake-onna, 4. Thanh Dao (con người, đạo sĩ), 5. Diệp Hồng (con người, săn yêu quái), 6. Hỷ Nương (cô dâu ma), 7. Bạch Linh (hồ ly tinh), 8. Mộ Dung Tuyết (con người, nhạc công).
 
 ## Chơi và sửa
 

@@ -26,6 +26,9 @@ const STOPS := [
 	# Chặng 7: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
 	{"girls": ["bach"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Phố Đèn Lồng",
 		"night": "china_night", "dawn": "china_day"},
+	# Chặng 8: Mộ Dung Tuyết, nhạc công ôm đàn (người thật), sân ga cùng nền với Thanh Dao
+	{"girls": ["tuyet"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "village", "name": "Ga Cầm Âm",
+		"night": "china_night", "dawn": "china_day"},
 ]
 
 const NAMES := {
@@ -36,10 +39,11 @@ const NAMES := {
 	"bach": "Bạch Linh",
 	"hong": "Diệp Hồng",
 	"hy": "Hỷ Nương",
+	"tuyet": "Mộ Dung Tuyết",
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương"}
+const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
@@ -68,6 +72,23 @@ const CLUE_TEXT := {
 ## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
 ## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
+	"tuyet": [
+		{"line": "Công tử... ngài có thích nghe nhạc không? Đêm nay yên tĩnh quá, ta vừa hay muốn tìm người nghe thử một khúc nhạc.", "choices": [
+			["Cô là nhạc công sao?", "Đúng vậy. Ta thường biểu diễn ở các tửu lâu trong thành. Có lẽ công tử từng nghe qua tiếng đàn của ta."],
+			["Sao cô lại đi một mình vào giờ này?", "Ta vừa kết thúc buổi biểu diễn. Người quen đều đã về trước, chỉ còn ta phải tự mình trở về."],
+			["Khúc nhạc vừa rồi là gì?", "Một khúc nhạc dành cho người đang đợi ai đó... Ta nghĩ đêm nay có lẽ rất hợp để chơi nó."],
+		]},
+		{"line": "Người ta thường nói, tiếng đàn có thể kể thay những điều mà lời nói không thể diễn đạt. Công tử có tin như vậy không?", "choices": [
+			["Cô thường chơi nhạc cho ai nghe?", "Cho những vị khách ở tửu lâu, đôi khi là những người khách chỉ ghé qua một lần rồi không bao giờ trở lại."],
+			["Cô có từng chơi nhạc cho người đã khuất không?", "Có chứ... À, ý ta là trong những buổi lễ tưởng niệm. Người sống đôi khi cũng cần một khúc nhạc để nhớ về người đã mất."],
+			["Sao cô cứ nhìn về phía đường ray?", "Ta đang đợi một người. Chàng từng nói rằng chỉ cần nghe thấy tiếng đàn của ta, chàng sẽ tìm được đường trở về."],
+		]},
+		{"line": "Công tử, nếu một người đã lâu không trở về, liệu tiếng đàn có thể đưa người ấy quay lại không?", "choices": [
+			["Người cô đang đợi là ai?", "Là một người bạn cũ. Chúng ta đã hứa sẽ cùng nhau đi đến một nơi rất xa."],
+			["Cô có chắc người đó sẽ đến không?", "Ta không chắc... nhưng ta vẫn muốn giữ lời hứa của mình."],
+			["Nếu người đó không còn sống thì sao?", "Vậy thì... ít nhất ta cũng muốn chơi cho người ấy nghe khúc nhạc cuối cùng."],
+		]},
+	],
 	"yuki": [
 		{"line": "Xin lỗi... đây có phải chuyến tàu cuối cùng trong đêm không?", "choices": [
 			["Đúng rồi. Cô định đi đâu?", "Tôi muốn về nhà... hôm nay tôi về muộn quá."],
@@ -174,6 +195,7 @@ const DIALOGS := {
 }
 ## Câu mở đầu khi tàu dừng
 const ARRIVAL := {
+	"tuyet": "Tiếng đàn văng vẳng trong đêm. Một cô gái ôm đàn đứng dưới tán hoa.",
 	"yuki": "Một cô gái đang chờ tàu. Hãy hỏi chuyện và quan sát kỹ trước khi mở cửa.",
 	"dao": "Một nữ đạo sĩ cầm kiếm đang đứng chờ dưới tán hoa.",
 	"hong": "Một cô gái mặc đồ đen đỏ đứng đợi trong đêm, tay cầm thanh kiếm lạ.",
@@ -219,11 +241,15 @@ const CHARM_GOT := "Bạn nhận được Hồng Hỷ, bùa hộ mệnh: tự đ
 const CHARM_USED := "Bùa Hồng Hỷ phát sáng, chặn đứng đòn chí mạng!"
 ## Câu nói khi được đón lên tàu, và cảnh hoặc câu nói khi bị bỏ lại
 const BOARD_LINES := {
+	"tuyet": ["Cảm ơn công tử đã cho ta đi cùng."],
 	"yuki": ["Cảm ơn anh đã cho tôi lên tàu."],
 	"dao": ["Cảm ơn anh. Tôi sẽ giúp anh nếu gặp phải tà vật."],
 	"hong": ["Anh thực sự không sợ tôi sao?", "Thú vị thật..."],
 }
-const LEFT_LINES := {"dao": "Thanh Dao bình tĩnh gật đầu, tiếp tục tìm cách rời khỏi nhà ga."}
+const LEFT_LINES := {
+	"dao": "Thanh Dao bình tĩnh gật đầu, tiếp tục tìm cách rời khỏi nhà ga.",
+	"tuyet": "Tàu rời ga. Sau lưng bạn, tiếng đàn lại cất lên, như đang gọi ai đó quay về.",
+}
 const LEFT_SAYS := {"hong": "Tôi không có thói quen ép buộc người khác."}
 ## Loa báo trước khi vào ga của vùng đất mới
 const ANNOUNCE := "Ga tiếp theo: %s. Tàu sắp vào ga."

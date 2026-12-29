@@ -146,15 +146,15 @@ func _process(delta: float) -> void:
 			# Đứng trên sàn toa; càng lùi về cuối toa thì càng nhỏ (đường chân trời ở y = 326)
 			var floor_y := _floor_y(view, s)
 			g.scale = Vector2.ONE * _tall(floor_y) / g.height
-			g.position = Vector2([690.0, 850.0, 1015.0][i % 3] if people.size() > 2 else [815.0, 950.0][i % 2], floor_y)
+			g.position = Vector2([600.0, 740.0, 880.0, 1020.0][i % 4] if people.size() > 3 else [690.0, 850.0, 1015.0][i % 3] if people.size() > 2 else [815.0, 950.0][i % 2], floor_y)
 			g.rotation = 0.0
 			g.z_index = 0
 			continue
-		if i == 2:
-			# Người thứ ba đứng lùi lại phía sau, bên trái cửa
+		if i >= 2:
+			# Người thứ ba và thứ tư đứng lùi lại phía sau, hai bên cửa
 			g.z_index = -1
 			g.scale = Vector2.ONE * 600.0 / g.height
-			g.position = Vector2(maxf(205.0, left + 130.0) + 185.0, 850.0)
+			g.position = Vector2(maxf(205.0, left + 130.0) + (185.0 if i == 2 else 665.0), 850.0)
 			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
 			continue
 		g.scale = Vector2.ONE * 660.0 / g.height

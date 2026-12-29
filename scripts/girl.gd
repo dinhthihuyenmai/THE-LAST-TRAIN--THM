@@ -10,6 +10,7 @@ const META := {
 	"hong": [6, 1530, 476.0],
 	"hy": [10, 1640, 476.0],
 	"bach": [12, 1530, 478.0],
+	"tuyet": [8, 1528, 476.0],
 	"kuchi": [56, 1770, 466.0],
 }
 ## Vị trí mảnh khuôn mặt trong ảnh, và điểm khẩu trang còn vướng vào ngón tay
@@ -50,7 +51,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	var k: float = height / (m[1] - m[0])
 	var size: Vector2 = _tex.idle.get_size()
 	_mat.shader = load("res://assets/shaders/girl_2d.gdshader")
-	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3}.get(id, 1.0))
+	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3, "tuyet": 0.3}.get(id, 1.0))
 	_mat.set_shader_parameter("seed", _phase)
 	_mat.set_shader_parameter("aspect", size.x / size.y)
 	_mat.set_shader_parameter("center", 0.505 if size.x > 1000 else 0.53)

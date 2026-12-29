@@ -27,7 +27,7 @@ func _ready() -> void:
 	add_child(view)
 	add_child(hud)
 	hud.action.connect(_on_action)
-	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime", "slash"]:
+	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime", "slash", "zither"]:
 		var p := AudioStreamPlayer.new()
 		var st: AudioStreamWAV = load("res://assets/sounds/%s.wav" % n)
 		if n in ["train", "ambient", "heart"]:
@@ -162,6 +162,8 @@ func _ride_line() -> String:
 		return "Tàu lại chạy tiếp. Thanh Dao đứng lặng dưới ánh đèn, tay vẫn cầm kiếm."
 	if aboard[-1] == "hong":
 		return "Tàu lại chạy tiếp. Diệp Hồng lặng lẽ nhìn ra màn đêm, tay không rời thanh kiếm."
+	if aboard[-1] == "tuyet":
+		return "Tàu lại chạy tiếp. Mộ Dung Tuyết ôm đàn đứng bên cửa sổ, khẽ nhìn về phía đường ray."
 	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
 
 func _arrive() -> void:
@@ -219,6 +221,8 @@ func _begin_observe() -> void:
 	var n := girls.size()
 	hud.say(GameData.STOPS[stop].get("name", "Ga Nửa Đêm"), GameData.ARRIVAL[girls[0].id])
 	hud.buttons.talk.text = "Hỏi chuyện"
+	if girls[0].id == "tuyet":
+		_play_zither(-7.0)
 	talk_id += 1
 	for g in girls:
 		if g.id == "shiro":
@@ -456,6 +460,12 @@ func _try_seal(g: Girl) -> void:
 func _wait(t: float) -> void:
 	await get_tree().create_timer(t).timeout
 
+## Khúc đàn của Mộ Dung Tuyết
+func _play_zither(db: float) -> void:
+	sounds.zither.volume_db = db
+	sounds.zither.play()
+
+
 func _board(g: Girl) -> void:
 	g.state = "aboard"
 	g.set_focus(true)
@@ -467,7 +477,7 @@ func _board(g: Girl) -> void:
 		if i > 0:
 			await _wait(2.6)
 		hud.say(GameData.REAL_NAMES[g.id], "“%s”" % lines[i])
-	if g.id == "hong":
+	if g.id in ["hong", "tuyet"]:
 		await _wait(1.6)
 	if g.id == "dao":
 		g.smile(0.4)
@@ -508,7 +518,9 @@ func _leave() -> void:
 					g.reveal()
 			else:
 				humans += 1
-				if GameData.LEFT_LINES.has(g.id):
+				if g.id == "tuyet":
+					_play_zither(-9.0)
+				elif GameData.LEFT_LINES.has(g.id):
 					g.nod()
 	left_behind += humans
 	var msg := "Tàu rời ga."
