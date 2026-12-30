@@ -188,6 +188,9 @@ func _shade(l: Label) -> void:
 
 func say(who: String, text: String, with_face := false) -> void:
 	portrait.visible = with_face
+	if with_face:
+		# Victoria có ảnh riêng, còn lại là Thanh Dao đang cảm nhận tà khí
+		portrait.texture = load("res://assets/characters/%s/face.png" % ("victoria" if who == "Victoria" else "dao"))
 	box.visible = true
 	speaker.text = who
 	speaker.visible = who != ""

@@ -4,14 +4,16 @@ extends Node2D
 
 ## Đỉnh đầu và bàn chân trong ảnh (pixel), và chiều cao trong cảnh rộng 1344x756.
 const META := {
-	"yuki": [70, 1712, 472.0],
+	"yuki": [25, 1764, 472.0],
 	"shiro": [86, 1675, 458.0],
-	"dao": [99, 1757, 472.0],
-	"hong": [6, 1530, 476.0],
-	"hy": [10, 1640, 476.0],
-	"bach": [12, 1530, 478.0],
-	"tuyet": [4, 1531, 476.0],
-	"hong_ride": [7, 1526, 476.0],  # Diệp Hồng khoanh tay khi đứng trên tàu
+	"dao": [140, 1984, 472.0],
+	"hong": [36, 1711, 476.0],
+	"hy": [7, 1988, 480.0],
+	"bach": [15, 1912, 478.0],
+	"tuyet": [85, 1758, 476.0],
+	"victoria": [31, 1913, 474.0],
+	"evelyn": [11, 2228, 474.0],
+	"hong_ride": [36, 1711, 476.0],  # Diệp Hồng khoanh tay khi đứng trên tàu
 	"kuchi": [56, 1770, 466.0],
 }
 ## Vị trí mảnh khuôn mặt trong ảnh, và điểm khẩu trang còn vướng vào ngón tay
@@ -34,6 +36,7 @@ var _tex := {}
 var _blink := 0.0
 var _shut := 0.0
 var _mood := ""
+var _form := ""        # ảnh đang hiện sau khi biến hình
 var _paper: Sprite2D   # lá bùa đang dán trên trán
 var _glow: Sprite2D
 var _pulse: Tween
@@ -52,7 +55,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	var k: float = height / (m[1] - m[0])
 	var size: Vector2 = _tex.idle.get_size()
 	_mat.shader = load("res://assets/shaders/girl_2d.gdshader")
-	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3, "tuyet": 0.3}.get(id, 1.0))
+	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"yuki": 0.4, "kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3, "tuyet": 0.3, "evelyn": 0.3, "victoria": 0.3}.get(id, 1.0))
 	_mat.set_shader_parameter("seed", _phase)
 	_mat.set_shader_parameter("aspect", size.x / size.y)
 	_mat.set_shader_parameter("center", 0.505 if size.x > 1000 else 0.53)
@@ -70,7 +73,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(body)
 	_blink = randf_range(1.0, 3.0)
-	_mat.set_shader_parameter("one_side", 1.0 if id in ["kuchi", "hong"] else 0.0)
+	_mat.set_shader_parameter("one_side", 1.0 if id in ["kuchi", "hong", "victoria"] else 0.0)
 	if id == "kuchi":
 		_prepare_mask()
 
@@ -108,6 +111,18 @@ func turn_monster(time: float) -> void:
 	await _slide("morph", 0.0, 1.0, time)
 	for s in _mask:
 		s.visible = false
+
+## Biến sang một ảnh khác, có thể gọi nhiều lần liên tiếp (người -> hồ ly -> quỷ)
+func become(pic: String, time: float) -> void:
+	if revealed and _form != "":
+		body.texture = _mat.get_shader_parameter("tex2")
+	_form = pic
+	_mat.set_shader_parameter("tex2", load("res://assets/characters/%s/%s.png" % [id, pic]))
+	_set_param("morph", 0.0)
+	_set_param("smile", 0.0)
+	smiling = false
+	revealed = true
+	await _slide("morph", 0.0, 1.0, time)
 
 ## Bóng dưới chân và hình phản chiếu trên nền gạch ướt
 func _add_shadow(k: float, size: Vector2, feet: float) -> void:
@@ -185,7 +200,7 @@ func seal(hold := false) -> void:
 	var k := height / 472.0
 	var at := Vector2(0, -height * 0.955)
 	if id == "bach":
-		at = Vector2(5, -height * 0.925)  # thấp hơn vì có đôi tai hồ ly
+		at = Vector2(-11, -height * 0.925)  # thấp hơn vì có đôi tai hồ ly
 	glow.position = at
 	add_child(glow)
 	add_child(paper)
@@ -209,6 +224,29 @@ func seal(hold := false) -> void:
 	await get_tree().create_timer(GameData.SEAL_TIME).timeout
 	await unseal()
 
+## Lá bùa chạm vào người thường: không dính, chỉ trượt xuống sàn
+func shrug_off() -> void:
+	var paper := Sprite2D.new()
+	paper.texture = load("res://assets/characters/talisman.png")
+	paper.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var k := height / 472.0
+	add_child(paper)
+	paper.position = Vector2(-260, -height + 60) * Vector2(k, 1)
+	paper.rotation = -2.4
+	paper.scale = Vector2.ONE * 0.3 * k
+	var t := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(paper, "position", Vector2(4, -height * 0.8), 0.45)
+	t.tween_property(paper, "rotation", 0.05, 0.45)
+	t.tween_property(paper, "scale", Vector2.ONE * 0.1 * k, 0.45)
+	await t.finished
+	await get_tree().create_timer(0.5).timeout
+	var f := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	f.tween_property(paper, "position", Vector2(46, -height * 0.32), 1.3)
+	f.tween_property(paper, "rotation", 1.9, 1.3)
+	f.tween_property(paper, "modulate", Color(0.5, 0.4, 0.35, 0.0), 0.5).set_delay(0.8)
+	await f.finished
+	paper.queue_free()
+
 ## Lá bùa cháy hết, quái vật cử động lại
 func unseal() -> void:
 	_pulse.kill()
@@ -230,6 +268,9 @@ func wounded(cut_open := true) -> void:
 	cut.to = Vector2(-58, -height * 0.5)
 	cut.bend = 10.0
 	cut.width = 9.0
+	if cut_open and ResourceLoader.exists("res://assets/characters/%s/hurt.png" % id):
+		# Có ảnh bị thương riêng: đổi ngay khi trúng kiếm
+		become("hurt", 0.22)
 	if cut_open:
 		add_child(cut)
 		cut.play(0.12, false)

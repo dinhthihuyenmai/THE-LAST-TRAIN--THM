@@ -45,6 +45,10 @@ func _ready() -> void:
 	_pics.moonlit.scale = Vector2(0.5, 0.5)
 	_pics.moonlit.position = Vector2(280, 50)
 	_pics.moonlit.modulate = Color(0.52, 0.54, 0.76)
+	# Ga London: chọn khoảng sân ga giữa hai đường ray, có đoàn tàu lướt qua phía sau
+	_pics.london = _picture("res://assets/scenery/station_london.png")
+	_pics.london.scale = Vector2(0.78, 0.78)
+	_pics.london.position = Vector2(672 - 1450 * 0.78, FEET_Y - 910 * 0.78)
 	for p in _pics.values():
 		back.add_child(p)
 	_rain = _rain_sheet(0.22)
@@ -124,7 +128,7 @@ func set_station(id: String) -> void:
 	for k in _pics:
 		_pics[k].visible = k == id
 	var rainy := id in ["midnight", "lantern"]
-	_petals.visible = not rainy
+	_petals.visible = not rainy and id != "london"
 	_rain.material.set_shader_parameter("strength", 0.22 if rainy else 0.09)
 
 ## Cánh hoa anh đào rơi chéo qua sân ga

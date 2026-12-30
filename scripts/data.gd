@@ -29,6 +29,15 @@ const STOPS := [
 	# Chặng 8: Mộ Dung Tuyết, nhạc công ôm đàn (người thật), sân ga cùng nền với Thanh Dao
 	{"girls": ["tuyet"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "village", "name": "Ga Cầm Âm",
 		"night": "china_night", "dawn": "china_day"},
+	# Chặng 9: Victoria, thám tử (người thật), chặng đầu của vùng châu Âu
+	{"girls": ["victoria"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "london", "name": "Ga Whitechapel",
+		"day": "europe_day", "night": "europe_night",
+		"day_line": "Nắng chiều đổ vàng trên mặt kênh. Tàu băng qua một thành phố cổ của châu Âu...",
+		"night_line": "Màn đêm lại buông xuống. Ánh đèn từ những ngôi nhà gạch soi bóng dưới dòng kênh."},
+	# Chặng 10: Evelyn ở London. Là người thật nhưng là kẻ sát nhân: lên tàu là ra tay, bùa của Thanh Dao vô dụng
+	{"girls": ["evelyn"], "min_monsters": 1, "max_monsters": 1, "clues": 2, "station": "london", "name": "Ga London",
+		"night": "europe_night", "dawn": "europe_day",
+		"night_line": "Thành phố chìm vào bóng tối. Chỉ còn vài ô cửa sổ sáng đèn bên dòng kênh."},
 ]
 
 const NAMES := {
@@ -40,16 +49,18 @@ const NAMES := {
 	"hong": "Diệp Hồng",
 	"hy": "Hỷ Nương",
 	"tuyet": "Mộ Dung Tuyết",
+	"victoria": "Victoria",
+	"evelyn": "Evelyn",
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết"}
+const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
 ## blink: không bao giờ chớp mắt (chỉ dùng cho nhân vật có ảnh nhắm mắt).
 const CLUES := ["shadow", "wind", "whistle", "speech"]
-const CAN_BLINK := ["yuki"]
+const CAN_BLINK := []
 const CLUE_TEXT := {
 	"shadow": "không có bóng dưới chân",
 	"wind": "tóc không chuyển động theo gió",
@@ -65,6 +76,8 @@ const CLUE_TEXT := {
 	"bride": "mặc đồ cưới đứng đợi một mình giữa đêm",
 	"face": "không tả nổi khuôn mặt vị hôn phu",
 	"waiting": "chờ mãi một người không đến",
+	"pocket": "giấu thứ gì đó trong túi",
+	"nature": "cứ nhắc tới việc che giấu bản chất thật",
 }
 
 ## Trò chuyện 3 lượt (kịch bản của chủ dự án). Mỗi lượt:
@@ -72,6 +85,40 @@ const CLUE_TEXT := {
 ## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
 ## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
+	"victoria": [
+		{"line": "Cho tôi lên tàu được không?", "choices": [
+			["Cô đang quan sát thứ gì vậy?", "Một vài dấu vết thôi. Có những thứ mắt thường rất dễ bỏ qua."],
+			["Cô làm nghề gì?", "Thám tử. Tôi chuyên tìm kiếm những người... không muốn bị tìm thấy.", "smile"],
+			["Sao cô lại đến nhà ga này?", "Tôi đang tìm một người. Đáng tiếc là lần nào đến đây, tôi cũng chỉ tìm thấy những dấu vết còn sót lại."],
+		]},
+		{"line": "Anh đã nghe về những vụ mất tích gần đây ở Whitechapel chưa?", "choices": [
+			["Cô biết gì về hung thủ?", "Hắn rất cẩn thận. Không để lại nhiều dấu vết, cũng chẳng bao giờ để ai nhìn thấy rõ mặt."],
+			["Cô đã từng gặp hắn chưa?", "Có thể rồi. Nhưng nếu tôi thực sự gặp hắn, có lẽ anh sẽ không còn được nghe tôi kể chuyện này.", "smile"],
+			["Tại sao cô lại cầm kính lúp?", "Để tìm những thứ người khác không nhìn thấy. Đôi khi, một vết máu nhỏ cũng có thể kể rất nhiều chuyện."],
+		]},
+		{"line": "Anh có nghĩ rằng một người có thể trở thành hung thủ mà không ai nhận ra không?", "choices": [
+			["Cô đang nghi ngờ ai sao?", "Tôi từng nghi ngờ rất nhiều người. Nhưng điều thú vị là... những kẻ đáng nghi nhất đôi khi lại tỏ ra vô hại nhất."],
+			["Cô có từng giết người chưa?", "Một câu hỏi khá bất lịch sự đấy. Nhưng nếu tôi trả lời là chưa, anh có tin không?", "smile"],
+			["Tại sao cô cứ nhìn tôi?", "Xin lỗi. Tôi chỉ đang quan sát cách anh phản ứng. Anh biết đấy, thói quen nghề nghiệp.", "smile"],
+		]},
+	],
+	"evelyn": [
+		{"line": "Xin lỗi... anh có biết chuyến tàu này còn chỗ không?", "choices": [
+			["Cô định đi đâu?", "Đến khu phía Đông London. Tôi có chút việc cần giải quyết."],
+			["Sao cô lại đi một mình vào giờ này?", "Tôi đã quen với những chuyến đi muộn. Thành phố ban đêm đôi khi yên tĩnh hơn ban ngày.", "smile"],
+			["Cô có vẻ đang vội?", "Một chút thôi. Có những việc nếu để quá lâu sẽ trở nên phiền phức."],
+		]},
+		{"line": "Anh có thường đi bộ qua những con phố vắng vào ban đêm không?", "choices": [
+			["Cô không sợ sao?", "Tôi nghĩ người ta thường sợ những thứ họ không hiểu.", "smile"],
+			["Cô có gặp chuyện gì không?", "Không có gì đáng kể. Chỉ là đôi khi có những người không biết nên dừng lại đúng lúc."],
+			["Cô đang giấu thứ gì trong túi?", "Một vài món đồ cá nhân thôi. Anh tò mò quá đấy.", "smile"],
+		]},
+		{"line": "Anh nghĩ một người có thể che giấu bản chất thật của mình trong bao lâu?", "choices": [
+			["Cô đang nói về ai?", "Một người mà tôi từng quen. Anh ta luôn nghĩ mình hiểu rõ người khác.", "smile"],
+			["Cô có từng làm điều gì khiến mình hối hận không?", "Hối hận ư? Có những chuyện một khi đã xảy ra thì chẳng thể thay đổi được nữa."],
+			["Cô có tin con người đáng sợ hơn ma quỷ không?", "Tất nhiên. Ít nhất ma quỷ không cần giả vờ mình là người tốt.", "smile"],
+		]},
+	],
 	"tuyet": [
 		{"line": "Công tử... ngài có thích nghe nhạc không? Đêm nay yên tĩnh quá, ta vừa hay muốn tìm người nghe thử một khúc nhạc.", "choices": [
 			["Cô là nhạc công sao?", "Đúng vậy. Ta thường biểu diễn ở các tửu lâu trong thành. Có lẽ công tử từng nghe qua tiếng đàn của ta."],
@@ -91,12 +138,12 @@ const DIALOGS := {
 	],
 	"yuki": [
 		{"line": "Xin lỗi... đây có phải chuyến tàu cuối cùng trong đêm không?", "choices": [
-			["Đúng rồi. Cô định đi đâu?", "Tôi muốn về nhà... hôm nay tôi về muộn quá."],
+			["Đúng rồi. Cô định đi đâu?", "Tôi muốn về nhà... hôm nay tôi về muộn quá.", "sad"],
 			["Cô đã đợi ở đây lâu chưa?", "Khoảng hơn nửa tiếng rồi. May mà cuối cùng cũng có tàu."],
 			["Sao cô lại đi một mình vào giờ này?", "Tôi quen đi một mình rồi. Nhà tôi cũng không xa lắm."]]},
-		{"line": "Anh có thể cho tôi lên tàu được không? Trời lạnh quá...", "choices": [
-			["Cô không mang ô sao?", "Tôi để quên ở cửa hàng mất rồi..."],
-			["Cô có ai đang đợi ở nhà không?", "Có. Mẹ tôi chắc đang lo lắm."],
+		{"mood": "sad", "line": "Anh có thể cho tôi lên tàu được không? Trời lạnh quá...", "choices": [
+			["Cô không mang ô sao?", "Tôi để quên ở cửa hàng mất rồi...", "sad"],
+			["Cô có ai đang đợi ở nhà không?", "Có. Mẹ tôi chắc đang lo lắm.", "sad"],
 			["Cô có chắc mình muốn lên chuyến tàu này không?", "Tất nhiên rồi. Tôi chỉ muốn về nhà thôi."]]},
 		{"ask": "Cô có nghe thấy tiếng còi tàu không?", "whistle": true,
 			"line": "Có chứ! Tiếng còi lớn đến mức tôi giật mình.", "choices": [
@@ -195,6 +242,8 @@ const DIALOGS := {
 }
 ## Câu mở đầu khi tàu dừng
 const ARRIVAL := {
+	"victoria": "Một cô gái mặc áo choàng nâu đang soi kính lúp, như thể tìm kiếm thứ gì đó trên sân ga.",
+	"evelyn": "Một cô gái đội mũ vải, mặc áo choàng đen, đứng chờ một mình trên sân ga vắng.",
 	"tuyet": "Tiếng đàn văng vẳng trong đêm. Một cô gái ôm đàn đứng dưới tán hoa.",
 	"yuki": "Một cô gái đang chờ tàu. Hãy hỏi chuyện và quan sát kỹ trước khi mở cửa.",
 	"dao": "Một nữ đạo sĩ cầm kiếm đang đứng chờ dưới tán hoa.",
@@ -207,6 +256,12 @@ const ARRIVAL := {
 ## Sau lượt cuối, cô ấy tự xin lên tàu
 const CLOSING := {"dao": ["Tôi muốn đi cùng chuyến tàu này.", "Anh có thể cho tôi lên được không?"],
 	"kuchi": ["Tàu sắp đi rồi...", "Anh có thể cho tôi lên cùng được không?"]}
+## Evelyn (kịch bản của chủ dự án)
+const EVE_WELCOME := "Cảm ơn anh. Tôi không muốn phải đứng ngoài sân ga thêm nữa."
+const EVE_ABOARD := ["Anh biết không... người ta thường nhớ đến những kẻ sát nhân qua những gì họ đã làm.",
+	"Nhưng ít ai tự hỏi... họ đã từng ngồi cạnh ai trước khi mọi chuyện xảy ra.",
+	"Anh có vẻ là một người rất dễ tin người."]
+const EVE_LAST := "Thật đáng tiếc... tôi lại không phải người tốt."
 ## Hỷ Nương (kịch bản của chủ dự án)
 const HY_WELCOME := ["Thật sao? Công tử tốt bụng quá. Cảm ơn công tử đã cho ta đi nhờ.",
 	"Ta hy vọng... chuyến đi này sẽ giúp ta gặp lại người mình đang chờ."]
@@ -241,16 +296,28 @@ const CHARM_GOT := "Bạn nhận được Hồng Hỷ, bùa hộ mệnh: tự đ
 const CHARM_USED := "Bùa Hồng Hỷ phát sáng, chặn đứng đòn chí mạng!"
 ## Câu nói khi được đón lên tàu, và cảnh hoặc câu nói khi bị bỏ lại
 const BOARD_LINES := {
+	"victoria": ["Cảm ơn anh. Tôi nghĩ mình sẽ nghỉ ngơi một chút."],
 	"tuyet": ["Cảm ơn công tử đã cho ta đi cùng."],
 	"yuki": ["Cảm ơn anh đã cho tôi lên tàu."],
 	"dao": ["Cảm ơn anh. Tôi sẽ giúp anh nếu gặp phải tà vật."],
 	"hong": ["Anh thực sự không sợ tôi sao?", "Thú vị thật..."],
 }
 const LEFT_LINES := {
+	"victoria": "Tàu rời ga. Victoria nâng kính lúp lên, lặng lẽ dõi theo toa tàu của bạn.",
 	"dao": "Thanh Dao bình tĩnh gật đầu, tiếp tục tìm cách rời khỏi nhà ga.",
 	"tuyet": "Tàu rời ga. Sau lưng bạn, tiếng đàn lại cất lên, như đang gọi ai đó quay về.",
 }
-const LEFT_SAYS := {"hong": "Tôi không có thói quen ép buộc người khác."}
+const LEFT_SAYS := {
+	"hong": ["Tôi không có thói quen ép buộc người khác."],
+	"victoria": ["Không muốn cho tôi lên sao? Được thôi, tôi không ép anh.",
+		"Nhưng hãy nhớ... đừng vội kết luận ai đó vô tội chỉ vì họ trông có vẻ tử tế."],
+}
+## Trực Giác Thám Tử của Victoria: khi có hành khách đáng ngờ, đôi khi cô buông một nhận xét,
+## không hề xác nhận người đó là quái vật hay con người
+const VIC_CHANCE := 0.33
+const VIC_REMARKS := ["Cô ấy có vẻ rất quen thuộc với nơi này nhỉ?",
+	"Tôi cứ cảm thấy mình đã bỏ sót một chi tiết nào đó.",
+	"Đừng vội vàng. Đôi khi điều quan trọng nhất lại nằm ở những thứ rất nhỏ."]
 ## Loa báo trước khi vào ga của vùng đất mới
 const ANNOUNCE := "Ga tiếp theo: %s. Tàu sắp vào ga."
 ## Lối vào riêng ở màn hình đầu: bắt đầu từ chặng của Diệp Hồng, Thanh Dao đã có sẵn trên tàu,

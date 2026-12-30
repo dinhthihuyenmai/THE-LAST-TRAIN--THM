@@ -26,6 +26,16 @@ const SCENES := {
 			Vector4(1148, 178, 1410, 527), NO_PANE, NO_PANE],
 		"poster": Vector4(1174, 160, 1304, 310), "night": 1.0, "car": 0.0, "tint": Color(0.72, 0.68, 0.74),
 	},
+	"europe_day": {
+		"panes": [Vector4(-60, 167, 157, 528), Vector4(316, 131, 610, 553), Vector4(734, 131, 1007, 553),
+			Vector4(1163, 164, 1410, 528), NO_PANE, NO_PANE],
+		"poster": NO_PANE, "night": 0.0, "car": 0.0, "tint": Color(0.95, 0.86, 0.8),
+	},
+	"europe_night": {
+		"panes": [Vector4(-60, 167, 157, 528), Vector4(316, 131, 610, 553), Vector4(734, 131, 1007, 553),
+			Vector4(1163, 164, 1410, 528), NO_PANE, NO_PANE],
+		"poster": NO_PANE, "night": 1.0, "car": 0.0, "tint": Color(0.74, 0.68, 0.72),
+	},
 	"dawn": {
 		"panes": [Vector4(-60, 178, 173, 527), Vector4(328, 143, 611, 551), Vector4(733, 143, 998, 551),
 			Vector4(1148, 178, 1410, 527), NO_PANE, NO_PANE],
@@ -140,27 +150,36 @@ func _process(delta: float) -> void:
 			feet += tall * 0.97 * (rush - 1.0)
 			tall *= rush
 		guest.scale = Vector2.ONE * tall / guest.height
-		guest.position = Vector2(lerpf(640.0, 672.0, k), feet)
+		guest.position = Vector2(lerpf(600.0 if people.size() > 2 else 640.0, 672.0, k), feet)
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
 			# Đứng trên sàn toa; càng lùi về cuối toa thì càng nhỏ (đường chân trời ở y = 326)
 			var floor_y := _floor_y(view, s)
 			g.scale = Vector2.ONE * _tall(floor_y) / g.height
-			g.position = Vector2([600.0, 740.0, 880.0, 1020.0][i % 4] if people.size() > 3 else [690.0, 850.0, 1015.0][i % 3] if people.size() > 2 else [815.0, 950.0][i % 2], floor_y)
+			g.position = Vector2(_spot(i), floor_y)
 			g.rotation = 0.0
 			g.z_index = 0
 			continue
 		if i >= 2:
-			# Người thứ ba và thứ tư đứng lùi lại phía sau, hai bên cửa
+			# Người thứ ba trở đi đứng lùi lại phía sau, hai bên cửa rồi tới giữa cửa
 			g.z_index = -1
 			g.scale = Vector2.ONE * 600.0 / g.height
-			g.position = Vector2(maxf(205.0, left + 130.0) + (185.0 if i == 2 else 665.0), 850.0)
+			g.position = Vector2(maxf(205.0, left + 130.0) + [185.0, 665.0, 425.0][(i - 2) % 3], 850.0)
 			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
 			continue
 		g.scale = Vector2.ONE * 660.0 / g.height
 		g.position = Vector2(maxf(205.0, left + 130.0) + i * 850.0, 880.0)
 		g.rotation = sin(time * 1.7 + i) * 0.006 * pace
+
+## Vị trí ngang của hành khách thứ i; có người vừa bước vào thì mọi người dạt sang phải
+func _spot(i: int) -> float:
+	var n := people.size()
+	if n <= 2:
+		return [815.0, 950.0][i]
+	var from: float = 755.0 if guest else [690.0, 600.0, 560.0][mini(n - 3, 2)]
+	var to: float = 1070.0 if guest else [1015.0, 1020.0, 1070.0][mini(n - 3, 2)]
+	return lerpf(from, to, float(i) / (n - 1))
 
 ## Chỗ đứng trên sàn toa, ngay trên khung thoại
 func _floor_y(view: Vector2, s: float) -> float:

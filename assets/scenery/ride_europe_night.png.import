@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dei5tp8n01p6g"
-path="res://.godot/imported/blink.png-491946da4aff783a6d359abfb12a100c.ctex"
+uid="uid://c3iswxbyxinrd"
+path="res://.godot/imported/ride_europe_night.png-42a5943219709dbadef177ad99b78b7b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/yuki/blink.png"
-dest_files=["res://.godot/imported/blink.png-491946da4aff783a6d359abfb12a100c.ctex"]
+source_file="res://assets/scenery/ride_europe_night.png"
+dest_files=["res://.godot/imported/ride_europe_night.png-42a5943219709dbadef177ad99b78b7b.ctex"]
 
 [params]
 
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1
