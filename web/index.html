@@ -18,13 +18,13 @@ canvas{display:block;outline:none}
 <body>
 <canvas id="canvas" tabindex="0">Trình duyệt này không hỗ trợ canvas.</canvas>
 <div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game...</p></div>
-<script>window.EMBED={"index.wasm":"index_wasm.txt","index.pck":"index_pck.txt"}</script>
+<script>window.EMBED={"index.wasm": "index_wasm.txt", "index.pck": "index_pck.txt+index_pck2.txt"}</script>
 <script>
 {
 // File lớn của game được nén và mã hóa base64: nhúng trong trang, hoặc để ở file .txt bên cạnh (EMBED).
 const EMBED = window.EMBED || null, real = window.fetch.bind(window);
 const unpack = async (id) => {
-  const s = atob(id.endsWith('.txt') ? await (await real(id)).text() : document.getElementById(id).textContent), a = new Uint8Array(s.length);
+  const s = atob(id.endsWith('.txt') ? (await Promise.all(id.split('+').map(async (u) => (await real(u)).text()))).join('') : document.getElementById(id).textContent), a = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
   // Giải nén thẳng vào bộ nhớ: vài trình duyệt không tạo được Blob cỡ hàng chục MB
   const d = new DecompressionStream('gzip'), w = d.writable.getWriter();

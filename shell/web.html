@@ -24,7 +24,7 @@ $GODOT_HEAD_INCLUDE
 // File lớn của game được nén và mã hóa base64: nhúng trong trang, hoặc để ở file .txt bên cạnh (EMBED).
 const EMBED = window.EMBED || null, real = window.fetch.bind(window);
 const unpack = async (id) => {
-  const s = atob(id.endsWith('.txt') ? await (await real(id)).text() : document.getElementById(id).textContent), a = new Uint8Array(s.length);
+  const s = atob(id.endsWith('.txt') ? (await Promise.all(id.split('+').map(async (u) => (await real(u)).text()))).join('') : document.getElementById(id).textContent), a = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
   // Giải nén thẳng vào bộ nhớ: vài trình duyệt không tạo được Blob cỡ hàng chục MB
   const d = new DecompressionStream('gzip'), w = d.writable.getWriter();
