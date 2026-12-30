@@ -28,6 +28,8 @@ func _ready() -> void:
 	add_child(view)
 	add_child(hud)
 	hud.action.connect(_on_action)
+	if SimpleView.needed():
+		add_child(SimpleView.new())
 	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime", "slash", "zither", "gunshot"]:
 		var p := AudioStreamPlayer.new()
 		var st: AudioStreamWAV = load("res://assets/sounds/%s.wav" % n)

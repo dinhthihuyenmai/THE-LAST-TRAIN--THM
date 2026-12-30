@@ -10,13 +10,18 @@ var head := 0.0
 var tail := 0.0
 
 func _draw() -> void:
-	_blade(width * 2.6, Color(0.9, 0.02, 0.08, 0.22))
-	_blade(width * 1.5, Color(1.0, 0.08, 0.12, 0.6))
-	_blade(width * 0.55, Color(1.0, 0.9, 0.86, 1.0))
+	for b in blades():
+		draw_colored_polygon(b[0], b[1])
 
-func _blade(w: float, c: Color) -> void:
-	if head - tail < 0.02:
-		return
+## Ba lớp của vệt chém, từ quầng đỏ bên ngoài tới lõi sáng: [các điểm, màu]
+func blades() -> Array:
+	var out := []
+	if head - tail >= 0.02:
+		for l in [[2.6, Color(0.9, 0.02, 0.08, 0.22)], [1.5, Color(1.0, 0.08, 0.12, 0.6)], [0.55, Color(1.0, 0.9, 0.86, 1.0)]]:
+			out.append([_blade(width * l[0]), l[1]])
+	return out
+
+func _blade(w: float) -> PackedVector2Array:
 	var side := (to - from).orthogonal().normalized()
 	var a := PackedVector2Array()
 	var b := PackedVector2Array()
@@ -28,7 +33,7 @@ func _blade(w: float, c: Color) -> void:
 		b.append(p - side * h)
 	b.reverse()
 	a.append_array(b)
-	draw_colored_polygon(a, c)
+	return a
 
 func play(time: float, vanish := true) -> void:
 	var t := create_tween()

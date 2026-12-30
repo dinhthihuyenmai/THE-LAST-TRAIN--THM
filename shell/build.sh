@@ -8,6 +8,7 @@ rm -rf build/web; mkdir -p build/web
 python3 - <<'P'
 import base64,gzip,os
 d='build/web/';h=open(d+'index.html',encoding='utf-8').read()
+h=h.replace('<!--SIMPLE-->','<script>\n'+open('shell/simple.js',encoding='utf-8').read()+'</script>')
 js=open(d+'index.js',encoding='utf-8').read()
 tags='';names={};txt={}
 for i,n in enumerate(['index.wasm','index.pck','index.audio.worklet.js','index.audio.position.worklet.js']):
