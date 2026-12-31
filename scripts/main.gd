@@ -791,11 +791,15 @@ func _hy_aboard(g: Girl) -> void:
 				await _wait(2.6)
 			else:
 				await _speak(who, q.bad)
-	if right == 0:
-		await _hy_attacks(k)
-	elif right >= GameData.HY_PASS:
+	if right >= GameData.HY_PASS:
 		await _hy_gift(k)
+	elif right <= 1:
+		k.express("cry")
+		hud.say("", "Hỷ Nương cúi đầu, nước mắt lặng lẽ rơi.")
+		await _wait(1.5)
+		await _hy_attacks(k)
 	else:
+		k.express("cry")
 		hud.say("", "Hỷ Nương cúi đầu, lặng lẽ lau nước mắt. Cô không hỏi thêm gì nữa.")
 		await _wait(3.4)
 		await _hy_fades(k, "Khi bạn ngoảnh lại, chỗ cô đứng đã trống không.")
@@ -832,7 +836,7 @@ func _leave_car() -> void:
 	sounds.train.volume_db = 0.0
 	_next_stop()
 
-## Sai cả ba câu: đèn tắt, cô ngẩng mặt lên rồi lao tới
+## Sai ít nhất hai câu: đèn tắt, cô ngẩng mặt lên rồi lao tới
 func _hy_attacks(k: Girl) -> void:
 	await _wait(0.4)
 	await _speak(GameData.NAMES.hy, GameData.HY_WRONG)
