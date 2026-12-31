@@ -20,7 +20,7 @@ const STOPS := [
 	# Chặng 5: Diệp Hồng, người săn yêu quái (người thật)
 	{"girls": ["hong"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "moonlit", "name": "Ga Nguyệt Dạ",
 		"night": "china_night", "dawn": "china_day"},
-	# Chặng 6: Hỷ Nương, cô dâu ma. Lên tàu rồi mới hỏi 3 câu; đúng từ 2 câu thì tặng bùa Hồng Hỷ
+	# Chặng 6: Hỷ Nương, cô dâu ma. Lên tàu rồi mới hỏi 3 câu; đúng cả 3 câu thì tặng bùa Hồng Hỷ
 	{"girls": ["hy"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Song Hỷ",
 		"night": "china_night", "dawn": "china_day"},
 	# Chặng 7: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
@@ -285,7 +285,7 @@ const HY_QUIZ := [
 		"choices": ["Sẽ đưa thiếp đến một nơi thật xa.", "Sẽ tặng thiếp một chiếc trâm vàng.", "Sẽ không bao giờ rời bỏ thiếp."],
 		"good": "Thiếp biết mà... chàng vẫn nhớ lời hứa ấy.", "bad": ""},
 ]
-const HY_PASS := 2  # đúng từ bấy nhiêu câu thì được tặng bùa
+const HY_PASS := 3  # đúng cả ba câu thì được tặng bùa
 const HY_CALM := ["Cuối cùng... thiếp cũng không phải chờ đợi nữa.",
 	"Chàng vẫn nhớ tất cả... thiếp không còn gì phải lo lắng nữa."]
 const HY_GIFT := "Đây là vật mẹ đã trao cho thiếp trước ngày thành thân. Thiếp muốn gửi nó cho chàng."
