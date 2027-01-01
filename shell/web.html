@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>The Last Train</title>
+<meta name="game-version" content="Agnes-01">
 <meta name="claude:search" content="A first-person light horror game in Vietnamese. The player rides a mysterious night train, watches kimono-clad girls waiting at a cherry blossom station, looks for clues and chooses whether to open the door to humans or disguised monsters. Dark purple and lantern orange 3D scenes with anime characters. Playable prototype.">
 <style>
 html,body{margin:0;height:100%;background:#0d0a17;color:#f1ecff;overflow:hidden;touch-action:none;color-scheme:dark;font:17px/1.5 system-ui,sans-serif}
@@ -12,12 +13,15 @@ canvas{display:block;outline:none}
 #load h1{margin:0;font:400 48px/1.05 Georgia,"Times New Roman",serif;color:#ffe3cf}
 #bar{width:min(320px,70vw);height:6px;background:#2a2250}#bar i{display:block;height:100%;width:0;background:#e2b877}
 #msg{margin:0}
+@media (orientation:portrait) and (pointer:coarse) {
+  body::after{content:"Xoay ngang điện thoại để xem trọn toa tàu";position:fixed;top:9%;left:50%;transform:translateX(-50%);width:max-content;max-width:85%;background:#170f21ed;color:#ffe3cf;padding:8px 14px;border-radius:10px;text-align:center;pointer-events:none;font-size:14px}
+}
 </style>
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Trình duyệt này không hỗ trợ canvas.</canvas>
-<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game...</p></div>
+<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Agnes-01</p></div>
 <!--FILES-->
 <script>
 {

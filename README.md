@@ -4,7 +4,23 @@ Game kinh dị nhẹ góc nhìn thứ nhất: bạn lái chuyến tàu đêm và
 
 ## Các chặng
 
-1. Yuki (con người), 2. Sadako, 3. Kuchisake-onna, 4. Thanh Dao (con người, đạo sĩ), 5. Diệp Hồng (con người, săn yêu quái), 6. Hỷ Nương (cô dâu ma), 7. Bạch Linh (hồ ly tinh), 8. Mộ Dung Tuyết (con người, nhạc công), 9. Victoria (con người, thám tử), 10. Evelyn (con người, kẻ sát nhân).
+Story Mode gồm 11 chặng:
+
+1. Yuki
+2. Sadako
+3. Kuchisake-onna
+4. Thanh Dao — Ga Trấn Cổ
+5. Diệp Hồng — Ga Nguyệt Dạ
+6. Mộ Dung Tuyết — Ga Cầm Âm
+7. Hỷ Nương — Ga Song Hỷ
+8. Bạch Linh — Ga Phố Đèn Lồng
+9. Victoria — Ga Whitechapel
+10. Sister Agnes — Ga Thánh Đường
+11. Evelyn — Ga London
+
+Victoria có thể nhận xét về lời khai của Agnes nếu đang trên tàu. Hỏi lại không tăng cơ hội nhận gợi ý. Khi thua, bạn có thể chơi lại ngay tại ga đó.
+
+Kiểm thử sau khi nhập dự án: `godot --headless --script tests/agnes_story.gd`.
 
 ## Chơi và sửa
 

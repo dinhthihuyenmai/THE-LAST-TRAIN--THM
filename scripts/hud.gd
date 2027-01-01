@@ -15,7 +15,6 @@ var speaker := Label.new()
 var line := Label.new()
 var box := PanelContainer.new()
 var choices := VBoxContainer.new()
-var tools := HBoxContainer.new()
 var buttons := {}
 var answers := VBoxContainer.new()
 var cover := ColorRect.new()

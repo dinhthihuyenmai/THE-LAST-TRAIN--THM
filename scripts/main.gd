@@ -22,6 +22,7 @@ var ended_in := "dawn"  # cảnh trời sáng ở đoạn kết, theo vùng đ�
 signal chosen(i: int)  # câu trả lời trong phần hỏi đáp trên tàu
 var mask_reply := -1
 var extra_question := false
+var church_mentioned := false
 var _intro_volume: Tween
 var talk_id := 0  # tăng lên để hủy câu thoại đang chờ
 
@@ -114,7 +115,7 @@ func _travel() -> void:
 	phase = "travel"
 	_status()
 	hud.say("", _ride_line())
-	if stop == 8 and "tuyet" in aboard:
+	if stop > 0 and "tuyet" in GameData.STOPS[stop - 1].girls and "tuyet" in aboard:
 		_play_zither(-9.0)
 	var t := create_tween()
 	t.tween_property(ride, "speed", 16.0, 2.0)
@@ -175,21 +176,23 @@ func _new_land(here: Dictionary) -> void:
 
 func _passenger_chat() -> void:
 	var script_lines: Array = []
-	match stop:
-		4:
+	if stop == 0:
+		return
+	match GameData.STOPS[stop - 1].girls[0]:
+		"dao":
 			if "dao" in aboard:
 				script_lines = [["Thanh Dao","Lạ thật… Bên ngoài tà khí nặng như vậy, trong toa lại yên tĩnh đến bất thường."]]
-		5:
+		"hong":
 			if "dao" in aboard and "hong" in aboard:
 				script_lines = [["Thanh Dao","Vết máu trên tay cô…"],["Diệp Hồng","Cô nhận ra à?"],["Thanh Dao","Ừm. Thảo nào vẫn còn chút tà khí."],["Diệp Hồng","Yên tâm đi. Thứ để lại vết máu này không đuổi theo chúng ta được nữa đâu."]]
-		8:
+		"tuyet":
 			if "tuyet" in aboard:
 				script_lines = [["Mộ Dung Tuyết","Tiếng bánh tàu nghe cũng có nhịp đấy chứ. Để ta thử đàn theo nhé?"]]
 				if "yuki" in aboard:
 					script_lines.append_array([["Yuki","Chị ơi, cây đàn này gọi là gì thế ạ?"],["Mộ Dung Tuyết","Tỳ bà. Muội chưa từng thấy sao?"],["Yuki","Em chỉ thấy trong sách thôi. Chị cho em thử một chút được không?"],["Mộ Dung Tuyết","Được chứ. Nhưng trước tiên… lau vụn bánh trên tay đã nhé."],["Yuki","A! Em xin lỗi!"]])
 				elif "hong" in aboard:
 					script_lines.append_array([["Diệp Hồng","Khúc đàn này… Tôi từng nghe ở đâu rồi."],["Mộ Dung Tuyết","Có lẽ cô từng ghé qua tửu lâu nơi ta biểu diễn."],["Diệp Hồng","Đàn tiếp đi. Lâu rồi tôi mới được yên tĩnh thế này."]])
-		9:
+		"victoria":
 			if "victoria" in aboard:
 				if "yuki" in aboard:
 					script_lines = [["Victoria","Em lên tàu từ ga nào vậy?"],["Yuki","Ga Nửa Đêm ạ."],["Victoria","Ga Nửa Đêm…? Ở khu nào của London thế?"],["Yuki","London ạ? Nhưng em sống ở Nhật Bản mà."],["Victoria","…Được rồi. Chuyện này bắt đầu thú vị hơn tôi tưởng."]]
@@ -214,6 +217,8 @@ func _ride_line() -> String:
 	if aboard[-1] == "victoria":
 		return "Tàu lại chạy tiếp. Victoria mở cuốn sổ nhỏ, ghi vội vài dòng."
 	if aboard[-1] == "tuyet":
+		if "tuyet" not in GameData.STOPS[stop - 1].girls:
+			return "Mộ Dung Tuyết đặt tay lên dây đàn, lặng nhìn ra ngoài cửa sổ."
 		return "Mộ Dung Tuyết ngồi xuống cạnh Yuki, đặt đàn lên đùi rồi khẽ gảy vài nốt." if "yuki" in aboard else "Mộ Dung Tuyết ngồi xuống ghế bên trái, đặt đàn lên đùi rồi khẽ gảy vài nốt."
 	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
 
@@ -287,6 +292,8 @@ func _begin_observe() -> void:
 	for g in girls:
 		if g.id == "shiro":
 			g.bow_down()
+		elif g.id == "agnes":
+			g.express("pray", 0.01)
 	hud.buttons.none.text = "Không mở cửa"
 	hud.show_choices(true)
 	hud.buttons.wide.visible = false
@@ -294,10 +301,18 @@ func _begin_observe() -> void:
 	skill = ""
 	warned = false
 	remark = ""
-	if "victoria" in aboard and girls.any(func(g): return g.is_monster):
+	church_mentioned = false
+	var is_agnes := girls[0].id == "agnes"
+	if is_agnes:
+		var roll := randf()
+		if OS.has_feature("web") and OS.is_debug_build() and _debug_param("skill") == "remark":
+			roll = 0.0
+		if GameData.agnes_hint("victoria" in aboard, roll):
+			remark = GameData.AGNES_HINT
+	elif "victoria" in aboard and girls.any(func(g): return g.is_monster):
 		if randf() < GameData.VIC_CHANCE or _debug_param("skill") == "remark":
 			remark = GameData.VIC_REMARKS.pick_random()
-	if "dao" in aboard and girls.any(func(g): return g.is_monster):
+	if "dao" in aboard and (is_agnes or girls.any(func(g): return g.is_monster)):
 		if randf() < GameData.DAO_CHANCE:
 			skill = GameData.DAO_SKILLS.pick_random()
 		if sure:
@@ -308,7 +323,7 @@ func _begin_observe() -> void:
 				skill = "seal"
 		if OS.is_debug_build() and OS.has_feature("web"):
 			skill = _debug_param("skill") if _debug_param("skill") in ["seal", "warn", "none"] else skill
-	if skill == "warn" and girls[0].id == "evelyn":
+	if skill == "warn" and girls[0].id in ["evelyn", "agnes"]:
 		skill = ""  # cô ta là con người, Thanh Dao không cảm nhận được tà khí
 	_warn(3.2)
 
@@ -358,7 +373,7 @@ func _talk() -> void:
 	g.raise_head()
 	if g.id in ["dao", "hong", "tuyet"]:
 		g.stop_smiling(0.15)
-	if g.id in ["hy", "yuki", "evelyn", "victoria"]:
+	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes"]:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
@@ -410,7 +425,11 @@ func _answer(i: int) -> void:
 	hud.buttons.talk.visible = true
 	hud.buttons.wide.visible = true
 	_warn(3.0)
-	_remark()
+	# Victoria chỉ biết về giáo đường sau câu 1A hoặc 3B.
+	if g.id == "agnes" and ((g.turn == 1 and i == 0) or (g.turn == 0 and i == 1)):
+		church_mentioned = true
+	if g.id != "agnes" or church_mentioned:
+		_remark()
 	if list[(g.turn - 1 + list.size()) % list.size()].has("clue"):
 		_notice(list[(g.turn - 1 + list.size()) % list.size()].clue)
 	if g.turn == 0 and GameData.CLOSING.has(g.id):
@@ -468,6 +487,9 @@ func _open(list: Array) -> void:
 			return
 		if g.id == "hy":
 			await _hy_aboard(g)
+			return
+		if g.id == "agnes":
+			await _agnes_aboard(g)
 			return
 		if g.id == "evelyn":
 			await _eve_aboard(g)
@@ -644,6 +666,9 @@ func _leave() -> void:
 			if g.id == "hy":
 				await _hy_left(g)
 				return
+			if g.id == "agnes":
+				await _agnes_left(g)
+				return
 			if g.id == "evelyn":
 				await _eve_left(g)
 				return
@@ -695,7 +720,7 @@ func _train_rolls() -> void:
 	create_tween().tween_property(sounds.train, "volume_db", 0.0, 2.5)
 
 func _next_stop() -> void:
-	if stop == 7:
+	if "tuyet" in GameData.STOPS[stop].girls:
 		sounds.zither.stop()
 		sounds.ambient.volume_db = 0.0
 	hud.portrait.visible = false
@@ -993,6 +1018,78 @@ func _hy_left(g: Girl) -> void:
 	await _wait(3.2)
 	await hud.fade(1.0, 0.6)
 	_next_stop()
+
+# --- Ga Thánh Đường ----------------------------------------------------------
+
+func _agnes_left(g: Girl) -> void:
+	await g.express("")
+	await _speak("Agnes", "Anh cũng giống như bọn họ... Luôn sợ hãi những điều mình không hiểu.")
+	await _speak("Agnes", "Thôi được. Ngài sẽ tìm một người khác.")
+	_train_rolls()
+	await hud.fade(1.0, 0.8)
+	_next_stop()
+
+func _agnes_aboard(g: Girl) -> void:
+	var nun := await _step_inside(g)
+	await nun.express("smile")
+	await _speak("Agnes", "Cảm ơn anh. Cuối cùng tôi cũng tìm được một người tự nguyện mở cửa.")
+	await nun.express("pray")
+	await _speak("Agnes", "Thưa ngài... con đã giữ lời hứa.")
+	sounds.train.volume_db = -24.0
+	for alpha in [0.5, 0.1, 0.65, 0.2]:
+		hud.flash.color = Color(0.04, 0, 0, alpha)
+		await _wait(0.12)
+	await _speak("Agnes", "Xin hãy đón nhận lễ vật mà con dâng lên.")
+	await nun.express("")
+	await nun.become("reveal", 1.2)
+	await _speak("Agnes", "Ngài thực sự đã đến!")
+	await nun.become("summon", 0.75)
+	await _speak("Agnes", "Đừng sợ. Được trở thành lễ vật của ngài là một vinh dự.")
+	hud.box.visible = false
+	# Chỉ thực thể này được phong ấn. Không thêm nữ tu vào danh sách cứu hộ.
+	ride.dismiss()
+	var demon := ride.welcome("agnes_demon")
+	demon.modulate.a = 0.0
+	sounds.scream.play()
+	var rush := create_tween().set_parallel()
+	rush.tween_property(demon, "modulate:a", 1.0, 0.22)
+	rush.tween_property(ride, "near", 0.74, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await rush.finished
+	var outcome := GameData.agnes_outcome(skill == "seal", "hong" in aboard, charm)
+	if outcome == "sword":
+		await _dao_cast()
+		await demon.seal(true)
+		await _hong_strikes(demon)
+	else:
+		await _try_seal(demon)
+		if outcome == "death":
+			sounds.train.stop()
+			await create_tween().tween_property(ride, "near", 1.8, 0.35).finished
+			hud.flash.color = Color.BLACK
+			phase = "over"
+			hud.show_card("Bạn đã bị hiến tế", "Agnes là con người. Cô cần chính bạn mở cửa để hoàn thành nghi thức.\nHãy chú ý đến người đi cùng cô và những người mất tích sau buổi lễ.", "Chơi lại ga này", 0.8)
+			return
+		_set_charm(false)
+		sounds.chime.play()
+		hud.say("", GameData.CHARM_USED)
+		await hud.show_gift(0.3)
+		await _wait(1.1)
+		hud.hide_gift(true)
+	await _agnes_fade(demon)
+
+func _agnes_fade(demon: Girl) -> void:
+	var retreat := create_tween().set_parallel()
+	retreat.tween_property(ride, "near", 0.0, 0.6)
+	retreat.tween_property(demon, "modulate:a", 0.0, 0.6)
+	await retreat.finished
+	ride.dismiss()
+	var nun := ride.welcome("agnes")
+	await nun.become("fade", 0.4)
+	hud.say("Agnes", "“Ngài…? Con đã làm đúng lời ngài dặn mà…”")
+	await _wait(2.0)
+	await create_tween().tween_property(nun, "modulate", Color(0.06, 0.04, 0.05, 0), 1.6).finished
+	await hud.fade(1.0, 0.6)
+	_leave_car()
 
 # --- Evelyn ------------------------------------------------------------------
 

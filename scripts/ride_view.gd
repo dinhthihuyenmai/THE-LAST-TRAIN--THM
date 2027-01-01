@@ -47,7 +47,7 @@ const TUYET_SEATED := preload("res://assets/characters/tuyet/seated.webp")
 const TUYET_STANDING := preload("res://assets/characters/tuyet/idle.webp")
 # Tọa độ chân và chiều cao. Hai chỗ trên ghế trái có độ sâu khác nhau.
 const SEATS := {"yuki": Vector3(114, 616, 314), "tuyet": Vector3(275, 544, 266)}
-const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria": 470.0}
+const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria_ride": 470.0}
 const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
 const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
@@ -118,7 +118,7 @@ func add_passenger(id: String) -> void:
 
 func welcome(id: String) -> Girl:
 	guest = Girl.new()
-	guest.setup(id, true, [])
+	guest.setup(id, id != "agnes", [])
 	guest.mirror.visible = false
 	if id == "kuchi":
 		guest.smile(0.01)

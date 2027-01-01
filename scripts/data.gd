@@ -20,27 +20,31 @@ const STOPS := [
 	# Chặng 5: Diệp Hồng, người săn yêu quái (người thật)
 	{"girls": ["hong"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "moonlit", "name": "Ga Nguyệt Dạ",
 		"night": "china_night", "dawn": "china_day"},
-	# Chặng 6: Hỷ Nương, cô dâu ma. Lên tàu rồi mới hỏi 3 câu; đúng cả 3 câu thì tặng bùa Hồng Hỷ
+	# Chặng 6: Mộ Dung Tuyết, nhạc công ôm đàn (người thật), sân ga cùng nền với Thanh Dao
+	{"girls": ["tuyet"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "village", "name": "Ga Cầm Âm",
+		"night": "china_night", "dawn": "china_day"},
+	# Chặng 7: Hỷ Nương, cô dâu ma. Lên tàu rồi mới hỏi 3 câu; đúng cả 3 câu thì tặng bùa Hồng Hỷ
 	{"girls": ["hy"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "wedding", "name": "Ga Song Hỷ",
 		"night": "china_night", "dawn": "china_day"},
-	# Chặng 7: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
+	# Chặng 8: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
 	{"girls": ["bach"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Phố Đèn Lồng",
-		"night": "china_night", "dawn": "china_day"},
-	# Chặng 8: Mộ Dung Tuyết, nhạc công ôm đàn (người thật), sân ga cùng nền với Thanh Dao
-	{"girls": ["tuyet"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "village", "name": "Ga Cầm Âm",
 		"night": "china_night", "dawn": "china_day"},
 	# Chặng 9: Victoria, thám tử (người thật), chặng đầu của vùng châu Âu
 	{"girls": ["victoria"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "london", "name": "Ga Whitechapel",
 		"day": "europe_day", "night": "europe_night",
 		"day_line": "Nắng chiều đổ vàng trên mặt kênh. Tàu băng qua một thành phố cổ của châu Âu...",
 		"night_line": "Màn đêm lại buông xuống. Ánh đèn từ những ngôi nhà gạch soi bóng dưới dòng kênh."},
-	# Chặng 10: Evelyn ở London. Là người thật nhưng là kẻ sát nhân: lên tàu là ra tay, bùa của Thanh Dao vô dụng
+	# Chặng 10: Agnes là người. Chỉ thực thể được triệu hồi mới là quỷ.
+	{"girls": ["agnes"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "cathedral", "name": "Ga Thánh Đường",
+		"night": "europe_night", "night_line": "Ga Thánh Đường. Qua cửa kính, những hàng nến hiện dần trong bóng tối."},
+	# Chặng 11: Evelyn ở London. Là người thật nhưng là kẻ sát nhân: lên tàu là ra tay, bùa của Thanh Dao vô dụng
 	{"girls": ["evelyn"], "min_monsters": 1, "max_monsters": 1, "clues": 2, "station": "london", "name": "Ga London",
 		"night": "europe_night", "dawn": "europe_day",
 		"night_line": "Thành phố chìm vào bóng tối. Chỉ còn vài ô cửa sổ sáng đèn bên dòng kênh."},
 ]
 
 const NAMES := {
+	"agnes": "Sister Agnes",
 	"yuki": "Cô gái Nhật Bản",
 	"dao": "Thanh Dao",
 	"shiro": "Cô gái váy trắng",
@@ -54,7 +58,7 @@ const NAMES := {
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
+const REAL_NAMES := {"agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
@@ -85,6 +89,23 @@ const CLUE_TEXT := {
 ## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
 ## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
+	"agnes": [
+		{"line": "Xin Chúa phù hộ cho anh. Anh có thể cho tôi đi nhờ chuyến tàu này không?", "mood": "smile",
+			"choices": [
+				["Cô định đi đâu?", "Đến một giáo đường bỏ hoang ở phía bên kia thị trấn. Tôi có một buổi lễ cần hoàn thành.", ""],
+				["Sao cô lại đi một mình?", "Những chị em khác không đồng tình với việc tôi đang làm. Thật đáng tiếc.", "pray"],
+				["Cô đã đợi lâu chưa?", "Từ khi mặt trời lặn. May mà ngài đã dẫn anh đến đây.", "smile"]]},
+		{"line": "Trên tàu có đủ chỗ cho tôi và... à, chỉ mình tôi thôi.",
+			"choices": [
+				["Cô đang đi cùng ai sao?", "Không, anh không nhìn thấy ngài đâu... Ý tôi là, Chúa luôn ở bên chúng ta.", "smile"],
+				["Có thể cho tôi xem cuốn sách cô cầm trên tay không?", "Đây không phải loại kinh được phép lưu hành trong giáo hội. Nhưng anh không cần bận tâm.", ""],
+				["Cô có thể giúp tôi xua đuổi tà linh không?", "Tôi từng được dạy cách xua đuổi chúng. Nhưng sau nhiều năm, tôi nhận ra rằng không phải lúc nào chống lại chúng cũng là lựa chọn đúng đắn.", "pray"]]},
+		{"line": "Trên tàu có nơi nào yên tĩnh không? Tôi còn một lời cầu nguyện chưa hoàn thành.",
+			"choices": [
+				["Tại sao cô không cầu nguyện ngay tại đây?", "Lời cầu nguyện này không thể thực hiện ngoài trời. Tôi cần một nơi kín đáo và có ít nhất một người chứng kiến.", ""],
+				["Tại sao giáo đường của cô bị đóng cửa?", "Một vài người đã biến mất sau buổi lễ cuối cùng. Giáo hội cho rằng chúng tôi đã làm điều gì đó sai trái.", "pray"],
+				["Cô đang cầu nguyện với ai?", "Người đã đáp lại lời cầu xin của tôi khi tất cả những lời cầu nguyện khác đều vô ích. Kể từ đó, tôi chưa từng nghi ngờ ngài.", "pray"]]}
+	],
 	"yuki": [
 		{
 			"line": "Xin lỗi… đây có phải chuyến tàu cuối cùng trong đêm không ạ?",
@@ -663,6 +684,7 @@ const DIALOGS := {
 }
 
 const ARRIVAL := {
+	"agnes": "Dưới ô cửa kính màu, một nữ tu đang chắp tay cầu nguyện. Chuỗi hạt khẽ chạm vào bìa sách.",
 	"yuki": "Một cô gái mặc kimono hồng đứng dưới mái hiên, hai tay ôm túi bánh giấy trước ngực.",
 	"shiro": "Một cô gái mặc váy trắng đứng dưới mưa. Nước nhỏ xuống từ những lọn tóc che gần hết khuôn mặt cô.",
 	"kuchi": "Một phụ nữ mặc áo khoác màu be đứng dưới ánh đèn sân ga. Cô liên tục chỉnh lại chiếc khẩu trang.",
@@ -772,10 +794,11 @@ const LEFT_SAYS := {
 	],
 	"victoria": [
 		"Không muốn cho tôi lên sao? Được thôi, tôi không ép anh.",
-		"Nếu gặp một cô gái mặc đồ đen ở ga tiếp theo… hãy để ý xem cô ấy giấu gì trong túi."
+		"Nếu gặp một cô gái mặc đồ đen ở ga London… hãy để ý xem cô ấy giấu gì trong túi."
 	]
 }
 const VIC_CHANCE := 0.33
+const AGNES_HINT := "Tôi nhớ địa chỉ ấy. Giáo đường đã bị niêm phong sau một vụ mất tích. Ai đã cho phép họ làm lễ trở lại?"
 const VIC_REMARKS := ["Tôi nghĩ… chúng ta nên hỏi thêm vài câu.", "Anh thử hỏi xem tối nay cô ấy đã đi những đâu.", "Lạ thật. Cô ấy cứ nhìn về phía toa tàu của chúng ta."]
 const ANNOUNCE := "Ga tiếp theo: %s. Tàu sắp vào ga."
 ## Lối vào riêng ở màn hình đầu: bắt đầu từ chặng của Diệp Hồng, Thanh Dao đã có sẵn trên tàu,
@@ -800,3 +823,11 @@ const KUCHI_ABOARD := ["Cảm ơn anh đã cho tôi lên.", "Anh nhìn kỹ nhé
 const KUCHI_REFUSED := "Vậy sao… Thật đáng tiếc."
 const SHIRO_STARE := ["Anh vẫn ở đó chứ?", "Tôi cứ tưởng anh cũng đi rồi."]
 const STARE_TIME := 6.0
+
+static func agnes_hint(victoria_aboard: bool, roll: float) -> bool:
+	return victoria_aboard and roll < VIC_CHANCE
+
+static func agnes_outcome(sealed: bool, hong_aboard: bool, has_charm: bool) -> String:
+	if sealed and hong_aboard:
+		return "sword"
+	return "charm" if has_charm else "death"
