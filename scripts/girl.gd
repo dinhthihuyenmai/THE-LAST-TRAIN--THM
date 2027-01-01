@@ -44,6 +44,8 @@ var _phase := randf() * TAU
 
 func _art_path(pose: String) -> String:
 	var ext := "webp" if id in ["yuki", "tuyet", "hong", "hong_ride"] else "png"
+	if id == "hong" and pose == "idle":
+		return "res://assets/characters/hong/first.png"
 	if id == "hong" and pose == "reply":
 		ext = "png"
 	return "res://assets/characters/%s/%s.%s" % [id, pose, ext]
