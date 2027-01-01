@@ -603,7 +603,10 @@ func _step_inside(g: Girl) -> Girl:
 	ride.speed = 2.0
 	var k := ride.welcome(g.id)
 	if g.id == "eleanor" and not aboard.is_empty():
-		_start_tickets()
+		if aboard.size() == TICKET_CAST.size():
+			ride.passenger_layer.hide()
+		else:
+			_start_tickets()
 	if g.id == "agnes":
 		ride.set_ritual_focus(true)
 		create_tween().tween_property(ride, "near", 1.22, 1.35).set_trans(Tween.TRANS_SINE)
@@ -1232,7 +1235,26 @@ func _start_tickets() -> void:
 		ticket_scene.add_child(art)
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	else:
-		_show_ticket_faces()
+		_show_ticket_guest(aboard[0])
+
+# Toa ít khách: dùng một khung ảnh riêng cho người đang được soát vé.
+func _show_ticket_guest(id: String) -> void:
+	var art: TextureRect
+	if ticket_faces.is_empty():
+		art = TextureRect.new()
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ticket_scene.add_child(art)
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		art.offset_top = 58
+		art.offset_bottom = -148
+	else:
+		art = ticket_faces.values()[0]
+		ticket_faces.clear()
+		art.modulate.a = 0.0
+		create_tween().tween_property(art, "modulate:a", 1.0, 0.3)
+	art.texture = load("res://assets/tickets/%s.webp" % id)
+	ticket_faces[id] = art
 
 func _show_ticket_faces() -> void:
 	# Cắt bằng khung nhìn để cả Godot và bản Canvas web dùng cùng tấm ảnh.
@@ -1274,10 +1296,21 @@ func _eleanor_aboard(g: Girl) -> void:
 	await _speak("Eleanor", "Cảm ơn anh. Để tôi kiểm tra vé của mọi người một chút nhé.")
 	var k: Girl = await _step_inside(g)
 	await k.express("punch")
+	if aboard.size() == TICKET_CAST.size():
+		hud.box.hide()
+		await create_tween().tween_property(ride, "near", 1.32, 1.25).set_trans(Tween.TRANS_SINE).finished
+		await _wait(0.45)
+		await hud.fade(1.0, 0.3)
+		_start_tickets()
+		ride.near = 1.0
+		await hud.fade(0.0, 0.35)
+		await _wait(2.0)
 	# Chỉ ẩn khách trong cảnh này. Giữ nguyên danh sách và kỹ năng để phục hồi.
 	for i in ride.people.size():
 		var passenger := ride.people[i]
 		var id := aboard[i]
+		if i > 0 and aboard.size() < TICKET_CAST.size():
+			_show_ticket_guest(id)
 		await _speak(GameData.REAL_NAMES[id], GameData.TICKET_LINES[id])
 		if id == "yuki":
 			await _speak("Eleanor", "Không sao, tôi vẫn giữ nó giúp cô mà.")

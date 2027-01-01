@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>The Last Train</title>
-<meta name="game-version" content="Eleanor-04">
+<meta name="game-version" content="Eleanor-05">
 <meta name="claude:search" content="A first-person light horror game in Vietnamese. The player rides a mysterious night train, watches kimono-clad girls waiting at a cherry blossom station, looks for clues and chooses whether to open the door to humans or disguised monsters. Dark purple and lantern orange 3D scenes with anime characters. Playable prototype.">
 <style>
 html,body{margin:0;height:100%;background:#0d0a17;color:#f1ecff;overflow:hidden;touch-action:none;color-scheme:dark;font:17px/1.5 system-ui,sans-serif}
@@ -21,7 +21,7 @@ canvas{display:block;outline:none}
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Trình duyệt này không hỗ trợ canvas.</canvas>
-<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Eleanor-04</p></div>
+<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Eleanor-05</p></div>
 <script>window.EMBED={"index.wasm": "index_wasm.txt", "index.pck": "story_amelia_0.txt+story_amelia_1.txt+story_amelia_2.txt"}</script>
 <script>
 {
@@ -85,7 +85,7 @@ window.fetch = async (u, o) => {
   const name = String(u.url || u).split('/').pop().split('?')[0];
   const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
   if (name === 'index.pck' && EMBED && EMBED[name]) {
-    const [story, station] = await Promise.all([unpack(EMBED[name]), unpack('story_eleanor_0.txt+story_eleanor_1.txt+story_eleanor_2.txt+story_eleanor_3.txt+story_eleanor_4.txt+story_eleanor_5.txt+story_eleanor_6.txt+story_eleanor_7.txt+story_eleanor_8.txt')]);
+    const [story, station] = await Promise.all([unpack(EMBED[name]), unpack('story_eleanor_0.txt+story_eleanor_1.txt+story_eleanor_2.txt+story_eleanor_3.txt+story_eleanor_4.txt+story_eleanor_5.txt+story_eleanor_6.txt+story_eleanor_7.txt+story_eleanor_8.txt+story_eleanor_9.txt+story_eleanor_10.txt')]);
     const data = mergeStory(story, station);
     return new Response(data, {headers: {'Content-Type': type, 'Content-Length': String(data.byteLength)}});
   }
