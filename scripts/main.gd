@@ -181,6 +181,7 @@ func _new_land(here: Dictionary) -> void:
 
 func _passenger_chat() -> void:
 	var script_lines: Array = []
+	var duo: Texture2D
 	if stop == 0:
 		return
 	match GameData.STOPS[stop - 1].girls[0]:
@@ -189,24 +190,35 @@ func _passenger_chat() -> void:
 				script_lines = [["Thanh Dao","Lạ thật… Bên ngoài tà khí nặng như vậy, trong toa lại yên tĩnh đến bất thường."]]
 		"hong":
 			if "dao" in aboard and "hong" in aboard:
+				duo = preload("res://assets/chats/dao_hong.webp")
 				script_lines = [["Thanh Dao","Vết máu trên tay cô…"],["Diệp Hồng","Cô nhận ra à?"],["Thanh Dao","Ừm. Thảo nào vẫn còn chút tà khí."],["Diệp Hồng","Yên tâm đi. Thứ để lại vết máu này không đuổi theo chúng ta được nữa đâu."]]
 		"tuyet":
 			if "tuyet" in aboard:
 				script_lines = [["Mộ Dung Tuyết","Tiếng bánh tàu nghe cũng có nhịp đấy chứ. Để ta thử đàn theo nhé?"]]
 				if "yuki" in aboard:
+					duo = preload("res://assets/chats/tuyet_yuki.webp")
 					script_lines.append_array([["Yuki","Chị ơi, cây đàn này gọi là gì thế ạ?"],["Mộ Dung Tuyết","Tỳ bà. Muội chưa từng thấy sao?"],["Yuki","Em chỉ thấy trong sách thôi. Chị cho em thử một chút được không?"],["Mộ Dung Tuyết","Được chứ. Nhưng trước tiên… lau vụn bánh trên tay đã nhé."],["Yuki","A! Em xin lỗi!"]])
 				elif "hong" in aboard:
 					script_lines.append_array([["Diệp Hồng","Khúc đàn này… Tôi từng nghe ở đâu rồi."],["Mộ Dung Tuyết","Có lẽ cô từng ghé qua tửu lâu nơi ta biểu diễn."],["Diệp Hồng","Đàn tiếp đi. Lâu rồi tôi mới được yên tĩnh thế này."]])
 		"victoria":
 			if "victoria" in aboard:
 				if "yuki" in aboard:
+					duo = preload("res://assets/chats/yuki_victoria.webp")
 					script_lines = [["Victoria","Em lên tàu từ ga nào vậy?"],["Yuki","Ga Nửa Đêm ạ."],["Victoria","Ga Nửa Đêm…? Ở khu nào của London thế?"],["Yuki","London ạ? Nhưng em sống ở Nhật Bản mà."],["Victoria","…Được rồi. Chuyện này bắt đầu thú vị hơn tôi tưởng."]]
 				elif "dao" in aboard:
 					script_lines = [["Victoria","Những tờ giấy màu vàng kia dùng để làm gì vậy?"],["Thanh Dao","Trừ tà."],["Victoria","Cô thực sự tin vào ma quỷ sao?"],["Thanh Dao","Sau chuyến tàu này, có lẽ cô cũng sẽ tin thôi."]]
 				elif "hong" in aboard:
 					script_lines = [["Victoria","Tôi có thể hỏi về vết máu trên tay cô không?"],["Diệp Hồng","Không."],["Victoria","…Tôi đoán trước được câu trả lời ấy rồi."]]
+	if duo:
+		ride.passenger_layer.hide()
+		# Mũ Victoria nằm sát mép trên, hai ảnh kia có khoảng trống trên đầu.
+		var detective := duo.resource_path.ends_with("yuki_victoria.webp")
+		hud.cut_in(duo, 0.55 if detective else 0.48, 0.0 if detective else 0.08)
 	for pair in script_lines:
 		await _speak(pair[0], pair[1])
+	if duo:
+		await hud.cut_out()
+		ride.passenger_layer.show()
 
 func _ride_line() -> String:
 	if stop == 0:
@@ -603,7 +615,7 @@ func _step_inside(g: Girl) -> Girl:
 	ride.speed = 2.0
 	var k := ride.welcome(g.id)
 	if g.id == "eleanor" and not aboard.is_empty():
-		if aboard.size() == TICKET_CAST.size():
+		if aboard.size() == FULL_CAR:
 			ride.passenger_layer.hide()
 		else:
 			_start_tickets()
@@ -1214,10 +1226,8 @@ func _eleanor_left(g: Girl) -> void:
 	await hud.fade(1.0, 0.6)
 	_next_stop()
 
-# Thứ tự ô trong ảnh gốc, độc lập với thứ tự lên tàu.
-const TICKET_CAST := ["amelia", "victoria", "tuyet", "yuki", "hong", "dao"]
+const FULL_CAR := 6
 var ticket_scene: ColorRect
-var ticket_faces := {}
 
 func _start_tickets() -> void:
 	ticket_scene = ColorRect.new()
@@ -1227,76 +1237,20 @@ func _start_tickets() -> void:
 	ticket_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ride.passenger_layer.hide()
 	ride.guest.hide()
-	if aboard.size() == TICKET_CAST.size():
+	if aboard.size() == FULL_CAR:
 		var art := TextureRect.new()
 		art.texture = preload("res://assets/scenery/ticket_check.webp")
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ticket_scene.add_child(art)
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	else:
-		_show_ticket_guest(aboard[0])
-
-# Toa ít khách: dùng một khung ảnh riêng cho người đang được soát vé.
-func _show_ticket_guest(id: String) -> void:
-	var art: TextureRect
-	if ticket_faces.is_empty():
-		art = TextureRect.new()
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ticket_scene.add_child(art)
-		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		art.offset_top = 58
-		art.offset_bottom = -148
-	else:
-		art = ticket_faces.values()[0]
-		ticket_faces.clear()
-		art.modulate.a = 0.0
-		create_tween().tween_property(art, "modulate:a", 1.0, 0.3)
-	art.texture = load("res://assets/tickets/%s.webp" % id)
-	ticket_faces[id] = art
-
-func _show_ticket_faces() -> void:
-	# Cắt bằng khung nhìn để cả Godot và bản Canvas web dùng cùng tấm ảnh.
-	for id in TICKET_CAST:
-		if not aboard.has(id):
-			continue
-		var frame := Control.new()
-		frame.clip_contents = true
-		ticket_scene.add_child(frame)
-		ticket_faces[id] = frame
-		var art := TextureRect.new()
-		art.texture = preload("res://assets/scenery/ticket_faces.webp")
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		frame.add_child(art)
-		var cell := TICKET_CAST.find(id)
-		art.set_anchor(SIDE_LEFT, -float(cell % 3))
-		art.set_anchor(SIDE_RIGHT, 3.0 - float(cell % 3))
-		art.set_anchor(SIDE_TOP, -floorf(cell / 3.0))
-		art.set_anchor(SIDE_BOTTOM, 2.0 - floorf(cell / 3.0))
-	ticket_scene.resized.connect(_layout_ticket_faces)
-	_layout_ticket_faces()
-
-func _layout_ticket_faces() -> void:
-	var area := ticket_scene.size - Vector2(48, 210)
-	var cols := mini(3, aboard.size())
-	var rows := ceili(float(aboard.size()) / cols)
-	var w := minf(area.x / cols, area.y / (1.5 * rows))
-	var i := 0
-	for frame in ticket_faces.values():
-		var row := floori(float(i) / cols)
-		var n := mini(cols, aboard.size() - row * cols)
-		frame.size = Vector2(w, 1.5 * w)
-		frame.position = Vector2((ticket_scene.size.x - n * w) / 2 + (i % cols) * w,
-				64 + (area.y - rows * frame.size.y) / 2 + row * frame.size.y)
-		i += 1
 
 func _eleanor_aboard(g: Girl) -> void:
 	await g.express("")
 	await _speak("Eleanor", "Cảm ơn anh. Để tôi kiểm tra vé của mọi người một chút nhé.")
 	var k: Girl = await _step_inside(g)
 	await k.express("punch")
-	if aboard.size() == TICKET_CAST.size():
+	if aboard.size() == FULL_CAR:
 		hud.box.hide()
 		await create_tween().tween_property(ride, "near", 1.32, 1.25).set_trans(Tween.TRANS_SINE).finished
 		await _wait(0.45)
@@ -1309,8 +1263,10 @@ func _eleanor_aboard(g: Girl) -> void:
 	for i in ride.people.size():
 		var passenger := ride.people[i]
 		var id := aboard[i]
-		if i > 0 and aboard.size() < TICKET_CAST.size():
-			_show_ticket_guest(id)
+		var first_in_full_car := i == 0 and aboard.size() == FULL_CAR
+		var portrait := load("res://assets/tickets/%s.webp" % id) as Texture2D
+		if not first_in_full_car:
+			hud.cut_in(portrait, 0.65, 0.0)
 		await _speak(GameData.REAL_NAMES[id], GameData.TICKET_LINES[id])
 		if id == "yuki":
 			await _speak("Eleanor", "Không sao, tôi vẫn giữ nó giúp cô mà.")
@@ -1318,19 +1274,19 @@ func _eleanor_aboard(g: Girl) -> void:
 			await _speak("Eleanor", "Xin quý khách giữ trật tự.")
 		elif id == "victoria":
 			await _speak("Eleanor", "Đó là trách nhiệm của một người soát vé.")
-		if ticket_faces.is_empty():
+		if first_in_full_car:
 			await _wait(0.7)
 			var art := ticket_scene.get_child(0)
 			await create_tween().tween_property(art, "modulate:a", 0.0, 0.35).finished
 			art.queue_free()
-			_show_ticket_faces()
+			hud.cut_in(portrait, 0.65, 0.0)
 			await _wait(0.85)
 		sounds.ticket.play()
-		create_tween().tween_property(ticket_faces[id], "modulate:a", 0.0, 0.65)
 		passenger.hide()
 		hud.saved.text = "Hành khách: %d" % (ride.people.size() - i - 1)
 		hud.say("", "Tách. %s biến mất." % GameData.REAL_NAMES[id])
-		await _wait(1.5)
+		await hud.cut_out(0.65)
+		await _wait(0.85)
 	if ticket_scene:
 		hud.box.hide()
 		k.show()
@@ -1341,7 +1297,6 @@ func _eleanor_aboard(g: Girl) -> void:
 		ticket_scene.hide()
 		ticket_scene.queue_free()
 		ticket_scene = null
-		ticket_faces.clear()
 	await create_tween().tween_property(ride, "near", 1.10, 1.1).finished
 	if not aboard.is_empty():
 		await _speak("Eleanor", "Chỉ còn lại anh thôi.")

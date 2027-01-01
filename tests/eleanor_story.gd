@@ -54,27 +54,23 @@ func _run() -> void:
 				assert(game.ticket_scene == null and game.ride.guest.visible)
 				while game.ticket_scene == null:
 					await process_frame
-				assert(game.ticket_faces.is_empty() and not game.ride.guest.visible)
+				assert(not game.hud.band.visible and not game.ride.guest.visible)
 				assert(game.ticket_scene.get_child(0).texture.resource_path.ends_with("ticket_check.webp"))
 			var gone := 0
 			var seen := []
 			while game.phase != "quiz":
-				if game.ticket_scene and not game.ticket_faces.is_empty():
-					if count < 6:
-						assert(game.ticket_faces.size() == 1 and game.ticket_scene.get_child_count() == 1)
-						var active = game.ticket_faces.keys()[0]
-						var art = game.ticket_faces[active]
-						assert(art.texture.resource_path == "res://assets/tickets/%s.webp" % active)
-						if seen.is_empty() or seen.back() != active:
-							seen.append(active)
-					else:
-						assert(game.ticket_faces.size() == 6)
+				if game.ticket_scene and game.hud.band.visible:
+					var art = game.hud.band_art
+					assert(art.size.y > game.hud.band.size.y)
+					var active = art.texture.resource_path.get_file().get_basename()
+					if seen.is_empty() or seen.back() != active:
+						seen.append(active)
+				if game.ticket_scene:
 					for person in game.ride.people:
 						if not person.visible:
 							gone = maxi(gone, game.ride.people.find(person) + 1)
 				await process_frame
-			if count < 6:
-				assert(seen == game.aboard)
+			assert(seen == game.aboard and not game.hud.band.visible)
 			assert(gone == count and game.ticket_scene == null and game.ride.guest.visible)
 			assert(game.hud.answers.visible and game.ride.guest._mood == "punch")
 			for person in game.ride.people:

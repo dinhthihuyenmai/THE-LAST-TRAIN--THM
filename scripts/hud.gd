@@ -219,16 +219,16 @@ func _build_band() -> void:
 	band.move_child(band_art, 1)
 
 ## Dải hình chen ngang: người ra tay lướt vào từ bên phải, thấy từ đầu tới thắt lưng
-func cut_in(tex: Texture2D) -> void:
+func cut_in(tex: Texture2D, fraction := 0.44, top := -0.0088) -> void:
 	if band_motion and band_motion.is_valid():
 		band_motion.kill()
 	band_art.texture = tex
 	band.visible = true
 	band.modulate.a = 0.0
-	var h := band.size.y / 0.44
+	var h := band.size.y / fraction
 	band_art.size = Vector2(h * tex.get_width() / tex.get_height(), h)
-	var x := band.size.x * 0.5 - band_art.size.x * 0.52
-	band_art.position = Vector2(band.size.x, band.size.y * 0.02)
+	var x := band.size.x * 0.5 - band_art.size.x * (0.52 if fraction == 0.44 else 0.5)
+	band_art.position = Vector2(band.size.x, -h * top)
 	var t := create_tween()
 	band_motion = t
 	t.tween_property(band, "modulate:a", 1.0, 0.12)
@@ -313,9 +313,11 @@ func hide_gift(burst := false) -> void:
 	gift.visible = false
 	halo.visible = false
 
-func cut_out() -> void:
+func cut_out(duration := 0.14) -> void:
+	if band_motion and band_motion.is_valid():
+		band_motion.kill()
 	var t := create_tween()
-	t.tween_property(band, "modulate:a", 0.0, 0.14)
+	t.tween_property(band, "modulate:a", 0.0, duration)
 	await t.finished
 	band.visible = false
 
