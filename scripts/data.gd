@@ -44,9 +44,27 @@ const STOPS := [
 	{"girls": ["evelyn"], "min_monsters": 1, "max_monsters": 1, "clues": 2, "station": "london", "name": "Ga London",
 		"night": "europe_night", "dawn": "europe_day",
 		"night_line": "Thành phố chìm vào bóng tối. Chỉ còn vài ô cửa sổ sáng đèn bên dòng kênh."},
+	{"girls": ["eleanor"], "min_monsters": 0, "max_monsters": 0, "clues": 0,
+		"station": "sunset", "name": "Ga Hoàng Hôn", "night": "europe_night", "dawn": "europe_day",
+		"night_line": "Đã gần sáng, vậy mà bên kia đường ray, mặt trời đang lặn."},
+]
+
+const TICKET_LINES := {
+	"yuki": "Ơ… Nhưng em đâu có được phát vé?",
+	"dao": "Khoan đã… Cô ta không phải tà linh. Nhưng tại sao…",
+	"hong": "Bỏ thứ đó xuống!",
+	"tuyet": "Công tử… Chuyện này là sao?",
+	"victoria": "Những tấm vé đó… Sao cô lại biết tên của tất cả chúng tôi?",
+	"amelia": "Viên pha lê vẫn im lặng… Mọi người đâu rồi?"
+}
+const HANDOVER := [
+	["Được rồi. Nhưng cô phải đảm bảo an toàn cho mọi người."],
+	["Tôi muốn xuống tàu cùng những hành khách khác."],
+	["Cô có thể kiểm tra vé. Tôi sẽ tiếp tục phụ trách cửa tàu."]
 ]
 
 const NAMES := {
+	"eleanor": "Eleanor",
 	"amelia": "Amelia Everly",
 	"agnes": "Sister Agnes",
 	"yuki": "Cô gái Nhật Bản",
@@ -62,7 +80,7 @@ const NAMES := {
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"amelia": "Amelia Everly", "agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
+const REAL_NAMES := {"eleanor": "Eleanor", "amelia": "Amelia Everly", "agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
@@ -93,6 +111,32 @@ const CLUE_TEXT := {
 ## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
 ## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
+	"eleanor": [
+		{
+			"line": "Chậm mất ba phút rồi đấy… À, xin lỗi. Thói quen nghề nghiệp của tôi thôi.",
+			"choices": [
+				["Cô là nhân viên đường sắt sao?", "Vâng. Tôi từng phụ trách kiểm tra vé trên chính tuyến đường này."],
+				["Cô định đi đâu?", "Tôi muốn trở về nơi mình từng làm việc. Đã khá lâu rồi tôi chưa có dịp quay lại."],
+				["Cô đã đợi lâu chưa?", "Cũng khá lâu. Người thay ca cho tôi có vẻ rất tận tâm với công việc của mình."]
+			]
+		},
+		{
+			"line": "Anh kiểm tra hành khách bằng cách trò chuyện với họ sao? Thú vị thật đấy.",
+			"choices": [
+				["Trước đây cô kiểm tra bằng cách nào?", "Đơn giản hơn nhiều. Mỗi hành khách đều có một tấm vé mang tên mình."],
+				["Nếu có người không mang vé thì sao?", "Theo quy định, họ không được phép ở lại trên tàu. Tất nhiên, những người đang làm nhiệm vụ là ngoại lệ.", "serious"],
+				["Sao cô vẫn giữ chiếc kìm bấm vé?", "Tôi vẫn chưa chính thức nghỉ việc mà. Chỉ là hiện tại đã có người thay tôi đảm nhận công việc ấy."]
+			]
+		},
+		{
+			"line": "Anh đã làm việc liên tục như thế này bao lâu rồi? Không có ai đến thay anh sao?",
+			"choices": [
+				["Một người có thể làm việc trên tàu bao lâu?", "Cho đến khi họ đồng ý bàn giao công việc cho người tiếp theo."],
+				["Nếu tôi không muốn nghỉ thì sao?", "Đó là quyền của anh. Chẳng ai có thể bắt một nhân viên rời vị trí khi họ vẫn đang làm nhiệm vụ.", "serious"],
+				["Cô muốn thay tôi sao?", "Nếu anh cảm thấy mệt thì tôi rất sẵn lòng. Dù sao đây cũng từng là công việc của tôi."]
+			]
+		}
+	],
 	"amelia": [
 		{"line": "Xin chào… May quá, tôi còn tưởng mình đã bỏ lỡ chuyến tàu cuối cùng rồi.", "mood": "welcome",
 			"choices": [
@@ -705,6 +749,7 @@ const DIALOGS := {
 }
 
 const ARRIVAL := {
+	"eleanor": "Một cô gái mặc đồng phục đường sắt nhìn đồng hồ quả quýt rồi mỉm cười với bạn.",
 	"amelia": "Một cô gái áo trắng đứng cạnh bậc thềm. Ánh nến phản chiếu trên viên pha lê ở đầu trượng.",
 	"agnes": "Dưới ô cửa kính màu, một nữ tu đang chắp tay cầu nguyện. Chuỗi hạt khẽ chạm vào bìa sách.",
 	"yuki": "Một cô gái mặc kimono hồng đứng dưới mái hiên, hai tay ôm túi bánh giấy trước ngực.",
@@ -719,6 +764,7 @@ const ARRIVAL := {
 	"evelyn": "Một cô gái đội mũ nồi, mặc áo choàng đen, đứng chờ một mình trên sân ga vắng."
 }
 const CLOSING := {
+	"eleanor": ["Chúng ta đã nói chuyện khá lâu rồi. Anh không định để đoàn tàu tiếp tục trễ giờ đấy chứ?"],
 	"yuki": [
 		"Anh cho em lên tàu được không? Mẹ em chắc đang lo lắm rồi."
 	],

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>The Last Train</title>
-<meta name="game-version" content="Amelia-01">
+<meta name="game-version" content="Eleanor-01">
 <meta name="claude:search" content="A first-person light horror game in Vietnamese. The player rides a mysterious night train, watches kimono-clad girls waiting at a cherry blossom station, looks for clues and chooses whether to open the door to humans or disguised monsters. Dark purple and lantern orange 3D scenes with anime characters. Playable prototype.">
 <style>
 html,body{margin:0;height:100%;background:#0d0a17;color:#f1ecff;overflow:hidden;touch-action:none;color-scheme:dark;font:17px/1.5 system-ui,sans-serif}
@@ -21,7 +21,7 @@ canvas{display:block;outline:none}
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Trình duyệt này không hỗ trợ canvas.</canvas>
-<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Amelia-01</p></div>
+<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Eleanor-01</p></div>
 <script>window.EMBED={"index.wasm": "index_wasm.txt", "index.pck": "story_amelia_0.txt+story_amelia_1.txt+story_amelia_2.txt"}</script>
 <script>
 {
@@ -35,9 +35,60 @@ const unpack = async (id) => {
   w.write(a).then(() => w.close());
   return new Response(d.readable).arrayBuffer();
 };
+function mergeStory(base, patch) {
+  const decoder = new TextDecoder();
+  const entries = new Map();
+  function read(buffer, shift) {
+    const view = new DataView(buffer);
+    const u32 = n => view.getUint32(n, true);
+    if (u32(0) !== 0x43504447 || ![3,4].includes(u32(4)) || u32(20) !== 2)
+      throw new Error('Gói dữ liệu game không tương thích.');
+    const start = u32(24), end = u32(32);
+    let cursor = end + 4;
+    for (let i = 0; i < u32(end); i++) {
+      const len = u32(cursor);
+      const name = decoder.decode(new Uint8Array(buffer, cursor + 4, len)).replace(/\0+$/, '');
+      const entry = new Uint8Array(buffer.slice(cursor, cursor + 40 + len));
+      if (shift) new DataView(entry.buffer).setUint32(4 + len, u32(cursor + 4 + len) + shift, true);
+      entries.set(name, entry);
+      cursor += 40 + len;
+    }
+    return {start, end};
+  }
+  const a = read(base, 0);
+  const b = read(patch, a.end - a.start);
+  for (const name of entries.keys()) {
+    if (name.startsWith('scripts/') && name.endsWith('.gd')) {
+      entries.delete(name + '.remap');
+      entries.delete(name + 'c');
+    }
+  }
+  const dir = a.end + b.end - b.start;
+  let size = dir + 4;
+  for (const entry of entries.values()) size += entry.length;
+  const out = new Uint8Array(size);
+  out.set(new Uint8Array(base, 0, a.end));
+  out.set(new Uint8Array(patch, b.start, b.end - b.start), a.end);
+  const header = new DataView(out.buffer);
+  header.setUint32(32, dir, true);
+  header.setUint32(dir, entries.size, true);
+  let cursor = dir + 4;
+  for (const name of [...entries.keys()].sort()) {
+    const entry = entries.get(name);
+    out.set(entry, cursor);
+    cursor += entry.length;
+  }
+  return out.buffer;
+}
+
 window.fetch = async (u, o) => {
   const name = String(u.url || u).split('/').pop().split('?')[0];
   const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
+  if (name === 'index.pck' && EMBED && EMBED[name]) {
+    const [story, station] = await Promise.all([unpack(EMBED[name]), unpack('story_eleanor_0.txt+story_eleanor_1.txt+story_eleanor_2.txt+story_eleanor_3.txt+story_eleanor_4.txt+story_eleanor_5.txt')]);
+    const data = mergeStory(story, station);
+    return new Response(data, {headers: {'Content-Type': type, 'Content-Length': String(data.byteLength)}});
+  }
   if (EMBED && EMBED[name]) return new Response(await unpack(EMBED[name]), {headers: {'Content-Type': type}});
   return real(u, o);
 };

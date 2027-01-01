@@ -37,7 +37,7 @@ func _ready() -> void:
 	hud.action.connect(_on_action)
 	if SimpleView.needed():
 		add_child(SimpleView.new())
-	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime", "slash", "zither", "gunshot"]:
+	for n in ["train", "whistle", "door", "scream", "heart", "ambient", "chime", "slash", "zither", "gunshot", "ticket"]:
 		var p := AudioStreamPlayer.new()
 		var st: AudioStreamWAV = load("res://assets/sounds/%s.wav" % n)
 		if n in ["train", "ambient", "heart"]:
@@ -398,7 +398,7 @@ func _talk() -> void:
 	g.raise_head()
 	if g.id in ["dao", "hong", "tuyet"]:
 		g.stop_smiling(0.15)
-	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes", "amelia"]:
+	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes", "amelia", "eleanor"]:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
@@ -515,6 +515,9 @@ func _open(list: Array) -> void:
 			return
 		if g.id == "agnes":
 			await _agnes_aboard(g)
+			return
+		if g.id == "eleanor":
+			await _eleanor_aboard(g)
 			return
 		if g.id == "evelyn":
 			await _eve_aboard(g)
@@ -782,6 +785,9 @@ func _leave() -> void:
 				return
 			if g.id == "agnes":
 				await _agnes_left(g)
+				return
+			if g.id == "eleanor":
+				await _eleanor_left(g)
 				return
 			if g.id == "evelyn":
 				await _eve_left(g)
@@ -1189,6 +1195,79 @@ func _agnes_fade(demon: Girl, purified: bool) -> void:
 		await _amelia_after()
 	await hud.fade(1.0, 0.6)
 	_leave_car()
+
+# --- Eleanor ---
+
+# Quyền soát vé không áp dụng cho người vẫn đang giữ cửa.
+func _eleanor_left(g: Girl) -> void:
+	await g.express("")
+	await _speak("Eleanor", "Ra vậy… Anh vẫn muốn tiếp tục công việc này sao?")
+	await _speak("Eleanor", "Được thôi. Tôi sẽ đợi chuyến sau.")
+	_train_rolls()
+	hud.say("", "Tàu rời ga. Kim đồng hồ trong tay Eleanor vẫn chỉ đúng giờ tàu đến.")
+	await _wait(3.1)
+	await hud.fade(1.0, 0.6)
+	_next_stop()
+
+func _eleanor_aboard(g: Girl) -> void:
+	await g.express("")
+	await _speak("Eleanor", "Cảm ơn anh. Để tôi kiểm tra vé của mọi người một chút nhé.")
+	var k: Girl = await _step_inside(g)
+	await k.express("punch")
+	# Chỉ ẩn khách trong cảnh này. Giữ nguyên danh sách và kỹ năng để phục hồi.
+	for i in ride.people.size():
+		var passenger := ride.people[i]
+		var id := aboard[i]
+		await _speak(GameData.REAL_NAMES[id], GameData.TICKET_LINES[id])
+		if id == "yuki":
+			await _speak("Eleanor", "Không sao, tôi vẫn giữ nó giúp cô mà.")
+		elif id == "hong":
+			await _speak("Eleanor", "Xin quý khách giữ trật tự.")
+		elif id == "victoria":
+			await _speak("Eleanor", "Đó là trách nhiệm của một người soát vé.")
+		sounds.ticket.play()
+		passenger.hide()
+		hud.saved.text = "Hành khách: %d" % (ride.people.size() - i - 1)
+		hud.say("", "Tách. %s biến mất." % GameData.REAL_NAMES[id])
+		await _wait(1.5)
+	await create_tween().tween_property(ride, "near", 1.0, 1.1).finished
+	if not aboard.is_empty():
+		await _speak("Eleanor", "Chỉ còn lại anh thôi.")
+		await _speak("Bạn", "Những người khác đâu rồi?")
+		await _speak("Eleanor", "Họ đã kết thúc hành trình của mình.")
+	hud.say("", "Eleanor lấy ra một tấm vé mang tên bạn.")
+	await _wait(2.2)
+	hud.say("Eleanor", "“Anh cũng đã vất vả nhiều rồi. Phần đường còn lại cứ để tôi lo liệu.”")
+	hud.show_answers(GameData.HANDOVER)
+	phase = "quiz"
+	var answer: int = await chosen
+	await _speak("Bạn", GameData.HANDOVER[answer][0])
+	if answer == 2:
+		await k.express("serious")
+		await _speak("Eleanor", "Anh… vẫn muốn tiếp tục sao?")
+		await _speak("Bạn", "Tôi vẫn đang làm nhiệm vụ.")
+		await _speak("Eleanor", "Xem ra anh vẫn còn nhớ quy định của đoàn tàu.")
+		await _speak("Eleanor", "Vậy thì… Chúc anh hoàn thành tốt công việc của mình.")
+		await hud.fade(1.0, 0.6)
+		ride.dismiss()
+		ride.set_ritual_focus(false)
+		_status()
+		hud.say("", "Eleanor cất kìm và rời toa. Mọi người đã trở lại chỗ cũ, chẳng ai nhớ chuyện vừa rồi." if not aboard.is_empty() else "Eleanor cất kìm và rời toa. Tấm vé trên tay cô vẫn còn nguyên.")
+		await hud.fade(0.0, 0.6)
+		await _wait(3.2)
+		await hud.fade(1.0, 0.6)
+		_next_stop()
+		return
+	await _speak("Eleanor", "Vâng. Tôi xin tiếp nhận công việc của anh." if answer == 0 else "Tất nhiên rồi. Xin mời hành khách xuất trình vé.")
+	sounds.ticket.play()
+	await _wait(0.45)
+	await k.express("bow")
+	await _speak("Eleanor", "Cảm ơn anh vì đã thay tôi trông coi chuyến tàu.")
+	await _speak("Eleanor", "Chúc anh có một giấc ngủ ngon.")
+	await hud.fade(1.0, 1.8)
+	sounds.train.stop()
+	hud.show_card("BAD ENDING — Người thay ca", "Chuyến tàu vẫn tiếp tục.\nChỉ có người giữ cửa đã thay đổi.", "Chơi lại ga này", 1.0)
+	phase = "over"
 
 # --- Evelyn ------------------------------------------------------------------
 
