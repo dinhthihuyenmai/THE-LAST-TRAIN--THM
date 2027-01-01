@@ -47,7 +47,7 @@ const TUYET_SEATED := preload("res://assets/characters/tuyet/seated.webp")
 const TUYET_STANDING := preload("res://assets/characters/tuyet/idle.webp")
 # Tọa độ chân và chiều cao. Hai chỗ trên ghế trái có độ sâu khác nhau.
 const SEATS := {"yuki": Vector3(114, 616, 314), "tuyet": Vector3(275, 544, 266)}
-const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria_ride": 470.0}
+const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria_ride": 454.0, "amelia": 641.0}
 const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
 const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
@@ -89,7 +89,9 @@ func _ready() -> void:
 
 func _passenger_pose(g: Girl) -> void:
 	g.body.modulate = SCENES[scene].tint
-	if g.id == "yuki":
+	if g.id == "amelia":
+		g.body.texture = preload("res://assets/characters/amelia/welcome.webp")
+	elif g.id == "yuki":
 		g.body.texture = YUKI_SEATED if scene == "car" else YUKI_STANDING
 	elif g.id == "tuyet":
 		g.body.texture = TUYET_SEATED if scene == "car" else TUYET_STANDING
@@ -199,6 +201,12 @@ func _process(delta: float) -> void:
 			g.z_index = -1 if g.id != "yuki" else 0
 			continue
 		g.z_index = 0
+		if people.size() == 6:
+			# Sáu người đứng thành một hàng, không lặp vị trí của người thứ ba.
+			g.position = Vector2(left + view.x / s * (i + 0.5) / 6.0, 838.0)
+			g.scale = Vector2.ONE * minf(545.0, view.x / s * 0.39) / g.height
+			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
+			continue
 		if i >= 2:
 			# Người thứ ba trở đi đứng lùi lại phía sau, hai bên cửa rồi tới giữa cửa
 			g.z_index = -1

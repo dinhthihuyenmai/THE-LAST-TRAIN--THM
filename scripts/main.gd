@@ -214,6 +214,8 @@ func _ride_line() -> String:
 		return "Tàu lại chạy tiếp. Thanh Dao đứng lặng dưới ánh đèn, tay vẫn cầm kiếm."
 	if aboard[-1] == "hong":
 		return "Tàu lại chạy tiếp. Diệp Hồng khoanh tay, lặng lẽ nhìn ra màn đêm."
+	if aboard[-1] == "amelia":
+		return "Amelia ôm cây trượng, nhìn những ngọn nến xa dần sau ô cửa kính."
 	if aboard[-1] == "victoria":
 		return "Tàu lại chạy tiếp. Victoria mở cuốn sổ nhỏ, ghi vội vài dòng."
 	if aboard[-1] == "tuyet":
@@ -270,9 +272,24 @@ func _clear_girls() -> void:
 
 # --- Quan sát và quyết định ----------------------------------------------
 
+func _amelia_warning() -> void:
+	await _wait(0.9)
+	hud.cut_in(preload("res://assets/characters/amelia/serious.webp"))
+	await _speak("Amelia", "Khoan đã…")
+	await hud.cut_out()
+	await _speak("Bạn", "Có chuyện gì sao?")
+	await _speak("Amelia", "Bộ tu phục ấy… Tôi từng nhìn thấy nó trong một cuốn sách cũ của giáo hội.")
+	await _speak("Bạn", "Cô quen cô ấy à?")
+	await _speak("Amelia", "Không. Chỉ là… dòng tu đó đã bị giải tán từ rất lâu rồi.")
+
 func _begin_observe() -> void:
 	mask_reply = -1
 	extra_question = false
+	if girls[0].id == "agnes" and "amelia" in aboard:
+		phase = "warning"
+		hud.show_choices(false)
+		girls[0].express("pray", 0.01)
+		await _amelia_warning()
 	phase = "observe"
 	stare = 0.0
 	stare_line = 0
@@ -292,7 +309,7 @@ func _begin_observe() -> void:
 	for g in girls:
 		if g.id == "shiro":
 			g.bow_down()
-		elif g.id == "agnes":
+		elif g.id == "agnes" and "amelia" not in aboard:
 			g.express("pray", 0.01)
 	hud.buttons.none.text = "Không mở cửa"
 	hud.show_choices(true)
@@ -373,7 +390,7 @@ func _talk() -> void:
 	g.raise_head()
 	if g.id in ["dao", "hong", "tuyet"]:
 		g.stop_smiling(0.15)
-	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes"]:
+	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes", "amelia"]:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
@@ -627,13 +644,15 @@ func _board(g: Girl) -> void:
 		g.stop_smiling()
 	if g.id in ["tuyet", "yuki"]:
 		g.express("")
+	if g.id == "amelia":
+		g.express("welcome")
 	if g.id == "victoria":
 		g.express("smile")
 	for i in lines.size():
 		if i > 0:
 			await _wait(3.2)
 		hud.say(GameData.REAL_NAMES[g.id], "“%s”" % lines[i])
-	if g.id in ["hong", "tuyet", "victoria", "yuki"]:
+	if g.id in ["hong", "tuyet", "victoria", "yuki", "amelia"]:
 		await _wait(2.4)
 	if g.id == "dao":
 		g.smile(0.4)

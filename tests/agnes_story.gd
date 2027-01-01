@@ -1,6 +1,7 @@
 extends SceneTree
 
 var failures := 0
+var route := []
 
 func check(ok: bool, message: String) -> void:
 	if not ok:
@@ -8,11 +9,15 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 
 func _init() -> void:
-	var route := []
 	for station in GameData.STOPS:
 		route.append(station.girls[0])
-	check(route == ["yuki", "shiro", "kuchi", "dao", "hong", "tuyet", "hy", "bach", "victoria", "agnes", "evelyn"], "Expected 11 Story stops, got %s" % str(route))
+	check(route == ["yuki", "shiro", "kuchi", "dao", "hong", "tuyet", "hy", "bach", "victoria", "amelia", "agnes", "evelyn"], "Expected 12 Story stops, got %s" % str(route))
 	check(GameData.STOPS[6].station == "wedding", "Keep the bridal sedan at station 7")
+	var amelia: Array = GameData.DIALOGS.get("amelia", [])
+	check(amelia.size() == 3 and amelia.all(func(t): return t.choices.size() == 3), "Missing 3 x 3 Amelia dialogue")
+	if failures:
+		quit(1)
+		return
 	var hong := Girl.new()
 	hong.setup("hong", false, [])
 	check(hong.body.texture.resource_path.ends_with("hong/first.png"), "Keep Hong's original introduction PNG")
@@ -61,7 +66,7 @@ func run_scene() -> void:
 	game.aboard.append("victoria")
 	var before = game.aboard.duplicate()
 	var left = game.left_behind
-	game.stop = 9
+	game.stop = route.find("agnes")
 	game._arrive()
 	game.remark = "test"
 	game._on_action("talk")
@@ -88,9 +93,9 @@ func run_scene() -> void:
 		await process_frame
 	check(game.phase == "over", "Unprotected invitation should be fatal")
 	game._on_action("card")
-	check(game.stop == 9 and game.picked.id == "agnes" and game.aboard == before, "Retry must restore station 10")
+	check(game.stop == route.find("agnes") and game.picked.id == "agnes" and game.aboard == before, "Retry must restore station 11")
 	for branch in ["refuse", "charm", "sword"]:
-		game.stop = 9
+		game.stop = route.find("agnes")
 		game._arrive()
 		if branch == "sword":
 			game.aboard.append_array(["dao", "hong"])
@@ -103,9 +108,23 @@ func run_scene() -> void:
 				faded = true
 			await process_frame
 		check(faded == (branch != "refuse"), branch + ": unexpected fade state")
-		check(game.stop == 10 and game.picked.id == "evelyn" and not game.ride.guest, branch + ": London not restored")
+		check(game.stop == route.find("evelyn") and game.picked.id == "evelyn" and not game.ride.guest, branch + ": London not restored")
 		check(game.charm == (branch != "charm"), branch + ": wrong charm consumption")
 		check(game.left_behind == left and "agnes" not in game.aboard, branch + ": wrong rescue count")
+	for choice in ["none", "one"]:
+		game.stop = route.find("amelia")
+		game._arrive()
+		var missed = game.left_behind
+		game._on_action(choice)
+		var warned := false
+		while game.phase != "observe":
+			if game.hud.line.text.contains("dòng tu đó"):
+				warned = true
+			await process_frame
+		check(warned == (choice == "one"), "Amelia should only speak from aboard")
+		check(game.picked.id == "agnes", "Both routes lead to Agnes")
+		check(game.aboard.count("amelia") == int(choice == "one"), "Amelia counted incorrectly")
+		check(game.left_behind == missed + int(choice == "none"), "Wrong missed count")
 	for player in game.sounds.values():
 		player.stop()
 	Engine.time_scale = 1

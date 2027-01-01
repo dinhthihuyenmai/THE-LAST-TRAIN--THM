@@ -34,16 +34,20 @@ const STOPS := [
 		"day": "europe_day", "night": "europe_night",
 		"day_line": "Nắng chiều đổ vàng trên mặt kênh. Tàu băng qua một thành phố cổ của châu Âu...",
 		"night_line": "Màn đêm lại buông xuống. Ánh đèn từ những ngôi nhà gạch soi bóng dưới dòng kênh."},
-	# Chặng 10: Agnes là người. Chỉ thực thể được triệu hồi mới là quỷ.
+	# Chặng 10: lần dừng đầu ở Ga Thánh Đường
+	{"girls": ["amelia"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "chapel", "name": "Ga Thánh Đường",
+		"night": "europe_night", "night_line": "Ga Thánh Đường. Những hàng nến hắt ánh sáng ấm áp lên ô cửa kính màu."},
+	# Chặng 11: Agnes là người. Chỉ thực thể được triệu hồi mới là quỷ.
 	{"girls": ["agnes"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "cathedral", "name": "Ga Thánh Đường",
-		"night": "europe_night", "night_line": "Ga Thánh Đường. Qua cửa kính, những hàng nến hiện dần trong bóng tối."},
-	# Chặng 11: Evelyn ở London. Là người thật nhưng là kẻ sát nhân: lên tàu là ra tay, bùa của Thanh Dao vô dụng
+		"night": "europe_night", "night_line": "Ga Thánh Đường… Tàu vừa rời khỏi nơi này. Sao chúng ta lại quay về đây?"},
+	# Chặng 12: Evelyn ở London. Là người thật nhưng là kẻ sát nhân: lên tàu là ra tay, bùa của Thanh Dao vô dụng
 	{"girls": ["evelyn"], "min_monsters": 1, "max_monsters": 1, "clues": 2, "station": "london", "name": "Ga London",
 		"night": "europe_night", "dawn": "europe_day",
 		"night_line": "Thành phố chìm vào bóng tối. Chỉ còn vài ô cửa sổ sáng đèn bên dòng kênh."},
 ]
 
 const NAMES := {
+	"amelia": "Amelia Everly",
 	"agnes": "Sister Agnes",
 	"yuki": "Cô gái Nhật Bản",
 	"dao": "Thanh Dao",
@@ -58,7 +62,7 @@ const NAMES := {
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
+const REAL_NAMES := {"amelia": "Amelia Everly", "agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
@@ -89,6 +93,23 @@ const CLUE_TEXT := {
 ## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
 ## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
+	"amelia": [
+		{"line": "Xin chào… May quá, tôi còn tưởng mình đã bỏ lỡ chuyến tàu cuối cùng rồi.", "mood": "welcome",
+			"choices": [
+				["Cô định đi đâu?", "Đến một thị trấn nhỏ phía Bắc. Một người quen đã viết thư nhờ tôi giúp đỡ.", "smile"],
+				["Cô là pháp sư sao?", "Vâng, nhưng tôi không giỏi những phép thuật chiến đấu đâu.", "smile"],
+				["Sao cô lại đi một mình vào giờ này?", "Tôi vừa ghé qua nhà nguyện để gặp một người. Không ngờ lại ở đó lâu đến vậy.", ""]]},
+		{"line": "Đêm nay yên tĩnh thật… Lâu rồi tôi mới có dịp được nghỉ ngơi một chút.", "mood": "",
+			"choices": [
+				["Công việc của cô bận lắm sao?", "Gần đây có khá nhiều gia đình tìm đến tôi. Phần lớn đều vì chuyện của những người thân đã mất.", ""],
+				["Cô đến nhà nguyện gặp ai vậy?", "Một cô bé. Em ấy cứ nhất quyết đợi mẹ đến đón nên tôi đã ở lại trò chuyện cùng em ấy một lát.", "smile"],
+				["Viên pha lê trên trượng có gì đặc biệt không?", "Nó là món quà thầy tôi để lại. Đôi khi nó có thể cảm nhận được những thứ mà mắt thường không nhìn thấy.", ""]]},
+		{"line": "Anh có tin rằng những người đã khuất đôi khi vẫn quanh quẩn bên cạnh người thân của mình không?", "mood": "",
+			"choices": [
+				["Cô có thể nhìn thấy họ sao?", "Thỉnh thoảng thôi. Có những người trông chẳng khác gì lúc họ còn sống cả.", ""],
+				["Cô bé lúc nãy đã về nhà chưa?", "Mẹ em ấy đã đến rồi. Bà ấy mang theo một bó hoa trắng… Tôi nghĩ em ấy sẽ rất vui.", ""],
+				["Cô không sợ những linh hồn đó sao?", "Cũng có chứ. Nhưng không phải linh hồn nào cũng muốn làm hại người khác mà.", "smile"]]}
+	],
 	"agnes": [
 		{"line": "Xin Chúa phù hộ cho anh. Anh có thể cho tôi đi nhờ chuyến tàu này không?", "mood": "smile",
 			"choices": [
@@ -684,6 +705,7 @@ const DIALOGS := {
 }
 
 const ARRIVAL := {
+	"amelia": "Một cô gái áo trắng đứng cạnh bậc thềm. Ánh nến phản chiếu trên viên pha lê ở đầu trượng.",
 	"agnes": "Dưới ô cửa kính màu, một nữ tu đang chắp tay cầu nguyện. Chuỗi hạt khẽ chạm vào bìa sách.",
 	"yuki": "Một cô gái mặc kimono hồng đứng dưới mái hiên, hai tay ôm túi bánh giấy trước ngực.",
 	"shiro": "Một cô gái mặc váy trắng đứng dưới mưa. Nước nhỏ xuống từ những lọn tóc che gần hết khuôn mặt cô.",
@@ -760,6 +782,7 @@ const CHARM_GOT := "Bạn nhận được Hồng Hỷ, bùa hộ mệnh: tự đ
 const CHARM_USED := "Bùa Hồng Hỷ phát sáng, chặn đứng đòn chí mạng!"
 ## Câu nói khi được đón lên tàu, và cảnh hoặc câu nói khi bị bỏ lại
 const BOARD_LINES := {
+	"amelia": ["Cảm ơn anh. Nếu có chuyện gì cần giúp đỡ, cứ gọi tôi nhé."],
 	"yuki": [
 		"Em cảm ơn anh! May mà vẫn còn chuyến này."
 	],
@@ -777,8 +800,9 @@ const BOARD_LINES := {
 		"Đôi giày này thực sự không thích hợp để chạy khắp London."
 	]
 }
-const LEFT_LINES := {"victoria": "Victoria khép sổ, lùi lại dưới ánh đèn."}
+const LEFT_LINES := {"amelia": "Amelia quay về phía nhà nguyện. Ánh pha lê khuất dần sau cánh cửa.", "victoria": "Victoria khép sổ, lùi lại dưới ánh đèn."}
 const LEFT_SAYS := {
+	"amelia": ["Không sao đâu. Tôi sẽ quay lại nhà nguyện nghỉ tạm vậy. Chúc anh thượng lộ bình an."],
 	"yuki": [
 		"Vậy ạ… Không sao đâu. Để em gọi mẹ đến đón vậy."
 	],

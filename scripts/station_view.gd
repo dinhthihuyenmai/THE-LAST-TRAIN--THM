@@ -56,8 +56,10 @@ func _ready() -> void:
 	_pics.london = _picture("res://assets/scenery/station_london.png")
 	_pics.london.scale = Vector2(0.78, 0.78)
 	_pics.london.position = Vector2(672 - 1450 * 0.78, FEET_Y - 910 * 0.78)
+	_pics.chapel = _picture("res://assets/scenery/cathedral.webp")
+	_pics.chapel.modulate = Color(1.0, 0.94, 0.82)
 	_pics.cathedral = _picture("res://assets/scenery/cathedral.webp")
-	_pics.cathedral.modulate = Color(0.82, 0.86, 0.97)
+	_pics.cathedral.modulate = Color(0.64, 0.71, 0.88)
 	# Nền phụ phủ cả màn hình, kể cả lúc lùi máy nhìn lại ga.
 	_outside.modulate = Color(0.64, 0.64, 0.7)
 	_outside.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -148,8 +150,8 @@ func set_station(id: String) -> void:
 	_frame.scale = SIZE / _frame.texture.get_size()
 	_fit_outside()
 	var rainy := id in ["midnight", "lantern"]
-	_petals.visible = not rainy and id not in ["london", "wedding", "cathedral"]
-	_rain.visible = id != "cathedral"
+	_petals.visible = not rainy and id not in ["london", "wedding", "cathedral", "chapel"]
+	_rain.visible = id not in ["cathedral", "chapel"]
 	_rain.material.set_shader_parameter("strength", 0.22 if rainy else 0.09)
 
 ## Cánh hoa anh đào rơi chéo qua sân ga
