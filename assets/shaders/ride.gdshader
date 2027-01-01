@@ -6,7 +6,8 @@ uniform float travel = 0.0;     // quãng đường đã chạy, tính bằng pi
 uniform float blur = 1.0;       // tàu càng nhanh vệt càng dài
 uniform float night = 1.0;
 uniform sampler2D mask : filter_linear, repeat_disable; // ô kính của cảnh trong toa
-uniform float car = 0.0;        // 1: nhìn dọc toa, phong cảnh lùi về phía sau hai bên
+uniform bool tunnel = false;
+uniform float car = 0.0;        // 1: nhìn ngang toa, tàu chạy sang phải
 
 float hash(float n) { return fract(sin(n * 91.7) * 43758.5); }
 float noise(float x) {
@@ -35,15 +36,19 @@ void fragment() {
 	vec3 c = texture(TEXTURE, uv + sway / vec2(1344.0, 756.0)).rgb;
 	if (car > 0.5) {
 		m = texture(mask, uv).r;
-		// Hai bên cửa sổ lướt ra ngoài theo phối cảnh, điểm tụ ở (570, 326)
-		vec2 d = vec2(abs(p.x - 570.0), p.y - 326.0);
-		float z = log(max(d.x, 1.0)) * 1.1 - travel / 1500.0 + step(p.x, 570.0) * 0.45;
+		// Tàu sang phải, cảnh ngoài kính trôi sang trái qua cả ba dãy ghế.
+		float z = (p.x + travel) / 1250.0;
 		float w = fract(z) - 0.5;
+		if (tunnel) {
+			float light = exp(-85.0 * w * w) * blur;
+			c += vec3(1.0, 0.63, 0.28) * light * (0.065 + m * 0.32);
+		} else {
 		float pole = 1.0 - smoothstep(0.012, 0.03 + 0.05 * blur, abs(w));
 		c = mix(c, vec3(0.03, 0.035, 0.06), pole * m * 0.8 * step(0.3, hash(floor(z))));
 		// Sương trôi ngang thảm cỏ
-		float mist = noise(z * 9.0) * noise(z * 4.0 + 3.0) * smoothstep(-0.1, 0.35, d.y / max(d.x, 1.0));
+		float mist = noise(z * 9.0) * noise(z * 4.0 + 3.0) * smoothstep(265.0, 420.0, p.y);
 		c += vec3(0.28, 0.33, 0.45) * mist * m * 0.5;
+		}
 		// Ánh đèn trong toa chập chờn rất nhẹ
 		c *= 1.0 + (1.0 - m) * (0.018 * sin(TIME * 11.0) * sin(TIME * 1.7));
 		COLOR = vec4(c, 1.0);

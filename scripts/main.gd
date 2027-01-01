@@ -356,11 +356,9 @@ func _talk() -> void:
 	hud.buttons.talk.visible = false
 	hud.buttons.wide.visible = false
 	g.raise_head()
-	if g.id == "dao":
-		g.stop_smiling()
-	elif g.id == "hong":
-		g.express("talk", 0.2)
-	if g.id in ["hy", "tuyet", "yuki", "evelyn", "victoria"]:
+	if g.id in ["dao", "hong", "tuyet"]:
+		g.stop_smiling(0.15)
+	if g.id in ["hy", "yuki", "evelyn", "victoria"]:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
@@ -446,6 +444,8 @@ func _closing(g: Girl) -> void:
 		await _wait(3.4)
 	if mine != talk_id or not is_instance_valid(g):
 		return
+	if g.id in ["hong", "tuyet"]:
+		g.stop_smiling(0.2)
 	for l in GameData.CLOSING[g.id]:
 		if mine != talk_id:
 			return
@@ -797,7 +797,7 @@ func _attack(g: Girl) -> void:
 ## Diệp Hồng đứng dậy, rút kiếm và chém tà linh bị thương
 func _hong_strikes(g: Girl) -> void:
 	hud.say("Thanh Dao", "“Diệp Hồng! Ngay bây giờ!”")
-	hud.cut_in(load("res://assets/characters/hong/slash.webp"))
+	hud.cut_in(load("res://assets/characters/hong/strike.png"))
 	await _wait(1.7)
 	hud.say(GameData.NAMES.hong, "“%s”" % GameData.HONG_LINE)
 	await _wait(2.6)

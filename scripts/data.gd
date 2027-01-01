@@ -359,7 +359,8 @@ const DIALOGS := {
 			"choices": [
 				[
 					"Cô cũng là quái vật sao?",
-					"Nếu tôi nói không, anh sẽ tin chứ?"
+					"Nếu tôi nói không, anh sẽ tin chứ?",
+					"reply"
 				],
 				[
 					"Sao cô biết nhiều về yêu quái vậy?",
@@ -367,7 +368,8 @@ const DIALOGS := {
 				],
 				[
 					"Kiếm của cô từng giết người chưa?",
-					"Đã từng. Ít nhất thì trước khi rút kiếm, tôi vẫn nghĩ họ là người."
+					"Đã từng. Ít nhất thì trước khi rút kiếm, tôi vẫn nghĩ họ là người.",
+					"reply"
 				]
 			]
 		}
@@ -509,7 +511,8 @@ const DIALOGS := {
 			"choices": [
 				[
 					"Chuyện kỳ lạ thế nào?",
-					"Có lần ta đàn suốt buổi cho một vị khách. Đến khi tan tiệc, chủ quán lại bảo bàn ấy để trống cả đêm."
+					"Có lần ta đàn suốt buổi cho một vị khách. Đến khi tan tiệc, chủ quán lại bảo bàn ấy để trống cả đêm.",
+					"sad"
 				],
 				[
 					"Cô thường biểu diễn vào ban đêm sao?",
@@ -527,7 +530,8 @@ const DIALOGS := {
 			"choices": [
 				[
 					"Chẳng phải cô vừa đàn sao?",
-					"Ta đã dừng lại được một lúc rồi mà."
+					"Ta đã dừng lại được một lúc rồi mà.",
+					"sad"
 				],
 				[
 					"Ở đây còn nhạc công nào khác à?",
@@ -535,7 +539,8 @@ const DIALOGS := {
 				],
 				[
 					"Có khi chỉ là tiếng vọng thôi?",
-					"Có lẽ vậy… Nhưng hình như người đó đàn sai mất một nốt."
+					"Có lẽ vậy… Nhưng hình như người đó đàn sai mất một nốt.",
+					"sad"
 				]
 			]
 		}
