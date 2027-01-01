@@ -6,7 +6,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Engine.time_scale = 35
-	for choice in [-1, 0, 1, 2, 2]:
+	for choice in [-1, 0, 1, 2, 2, 2]:
 		var game = load("res://scenes/main.tscn").instantiate()
 		root.add_child(game)
 		await process_frame
@@ -18,6 +18,11 @@ func _run() -> void:
 				game.ride.add_passenger(id)
 			if choice == 2:
 				set_meta("full", true)
+		elif choice == 2 and not get_meta("partial", false):
+			set_meta("partial", true)
+			for id in ["hong", "amelia"]:
+				game.aboard.append(id)
+				game.ride.add_passenger(id)
 		var count = game.aboard.size()
 		game._set_charm(true)
 		game._arrive()
@@ -44,8 +49,17 @@ func _run() -> void:
 				if person.id in ["dao", "amelia"]:
 					assert(person.position.y > 536 and person.height * person.scale.y > 332)
 					assert(absf(person.position.x - game.ride.guest.position.x) > 250)
+			var gone := 0
 			while game.phase != "quiz":
+				if game.ticket_scene and not game.ticket_faces.is_empty():
+					assert(game.ticket_faces.size() == count)
+					for id in game.aboard:
+						assert(game.ticket_faces.has(id))
+					for person in game.ride.people:
+						if not person.visible:
+							gone = maxi(gone, game.ride.people.find(person) + 1)
 				await process_frame
+			assert(gone == count and game.ticket_scene == null and game.ride.guest.visible)
 			assert(game.hud.answers.visible and game.ride.guest._mood == "punch")
 			for person in game.ride.people:
 				assert(not person.visible)

@@ -602,6 +602,8 @@ func _step_inside(g: Girl) -> Girl:
 	ride.visible = true
 	ride.speed = 2.0
 	var k := ride.welcome(g.id)
+	if g.id == "eleanor" and not aboard.is_empty():
+		_start_tickets()
 	if g.id == "agnes":
 		ride.set_ritual_focus(true)
 		create_tween().tween_property(ride, "near", 1.22, 1.35).set_trans(Tween.TRANS_SINE)
@@ -1209,6 +1211,64 @@ func _eleanor_left(g: Girl) -> void:
 	await hud.fade(1.0, 0.6)
 	_next_stop()
 
+# Thứ tự ô trong ảnh gốc, độc lập với thứ tự lên tàu.
+const TICKET_CAST := ["amelia", "victoria", "tuyet", "yuki", "hong", "dao"]
+var ticket_scene: ColorRect
+var ticket_faces := {}
+
+func _start_tickets() -> void:
+	ticket_scene = ColorRect.new()
+	ticket_scene.color = Color(0.025, 0.015, 0.045, 0.62)
+	hud.root.add_child(ticket_scene)
+	hud.root.move_child(ticket_scene, 0)
+	ticket_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ride.passenger_layer.hide()
+	ride.guest.hide()
+	if aboard.size() == TICKET_CAST.size():
+		var art := TextureRect.new()
+		art.texture = preload("res://assets/scenery/ticket_check.webp")
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ticket_scene.add_child(art)
+		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		_show_ticket_faces()
+
+func _show_ticket_faces() -> void:
+	# Cắt bằng khung nhìn để cả Godot và bản Canvas web dùng cùng tấm ảnh.
+	for id in TICKET_CAST:
+		if not aboard.has(id):
+			continue
+		var frame := Control.new()
+		frame.clip_contents = true
+		ticket_scene.add_child(frame)
+		ticket_faces[id] = frame
+		var art := TextureRect.new()
+		art.texture = preload("res://assets/scenery/ticket_faces.webp")
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		frame.add_child(art)
+		var cell := TICKET_CAST.find(id)
+		art.set_anchor(SIDE_LEFT, -float(cell % 3))
+		art.set_anchor(SIDE_RIGHT, 3.0 - float(cell % 3))
+		art.set_anchor(SIDE_TOP, -floorf(cell / 3.0))
+		art.set_anchor(SIDE_BOTTOM, 2.0 - floorf(cell / 3.0))
+	ticket_scene.resized.connect(_layout_ticket_faces)
+	_layout_ticket_faces()
+
+func _layout_ticket_faces() -> void:
+	var area := ticket_scene.size - Vector2(48, 210)
+	var cols := mini(3, aboard.size())
+	var rows := ceili(float(aboard.size()) / cols)
+	var w := minf(area.x / cols, area.y / (1.5 * rows))
+	var i := 0
+	for frame in ticket_faces.values():
+		var row := floori(float(i) / cols)
+		var n := mini(cols, aboard.size() - row * cols)
+		frame.size = Vector2(w, 1.5 * w)
+		frame.position = Vector2((ticket_scene.size.x - n * w) / 2 + (i % cols) * w,
+				64 + (area.y - rows * frame.size.y) / 2 + row * frame.size.y)
+		i += 1
+
 func _eleanor_aboard(g: Girl) -> void:
 	await g.express("")
 	await _speak("Eleanor", "Cảm ơn anh. Để tôi kiểm tra vé của mọi người một chút nhé.")
@@ -1225,11 +1285,30 @@ func _eleanor_aboard(g: Girl) -> void:
 			await _speak("Eleanor", "Xin quý khách giữ trật tự.")
 		elif id == "victoria":
 			await _speak("Eleanor", "Đó là trách nhiệm của một người soát vé.")
+		if ticket_faces.is_empty():
+			await _wait(0.7)
+			var art := ticket_scene.get_child(0)
+			await create_tween().tween_property(art, "modulate:a", 0.0, 0.35).finished
+			art.queue_free()
+			_show_ticket_faces()
+			await _wait(0.85)
 		sounds.ticket.play()
+		create_tween().tween_property(ticket_faces[id], "modulate:a", 0.0, 0.65)
 		passenger.hide()
 		hud.saved.text = "Hành khách: %d" % (ride.people.size() - i - 1)
 		hud.say("", "Tách. %s biến mất." % GameData.REAL_NAMES[id])
 		await _wait(1.5)
+	if ticket_scene:
+		hud.box.hide()
+		k.show()
+		k.modulate.a = 0.0
+		ride.passenger_layer.show()
+		create_tween().tween_property(k, "modulate:a", 1.0, 0.45)
+		await create_tween().tween_property(ticket_scene, "modulate:a", 0.0, 0.45).finished
+		ticket_scene.hide()
+		ticket_scene.queue_free()
+		ticket_scene = null
+		ticket_faces.clear()
 	await create_tween().tween_property(ride, "near", 1.10, 1.1).finished
 	if not aboard.is_empty():
 		await _speak("Eleanor", "Chỉ còn lại anh thôi.")
