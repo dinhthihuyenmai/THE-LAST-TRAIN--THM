@@ -40,6 +40,9 @@ func _ready() -> void:
 	_pics.village = _picture("res://assets/scenery/station_village.png")
 	_pics.village.scale = Vector2(0.5, 0.5)
 	_pics.village.position = Vector2(280, 50)
+	# Dịch kiệu hoa vào khung cửa chính, để chân cô dâu ở phía trên đường ray.
+	_pics.wedding = _picture("res://assets/scenery/station_wedding.webp")
+	_pics.wedding.position = Vector2(102, 60)
 	_pics.lantern = _picture("res://assets/scenery/station_lantern.png")
 	_pics.lantern.scale = Vector2(0.5, 0.5)
 	_pics.lantern.position = Vector2(280, 50)
@@ -143,7 +146,7 @@ func set_station(id: String) -> void:
 	_frame.scale = SIZE / _frame.texture.get_size()
 	_fit_outside()
 	var rainy := id in ["midnight", "lantern"]
-	_petals.visible = not rainy and id != "london"
+	_petals.visible = not rainy and id not in ["london", "wedding"]
 	_rain.material.set_shader_parameter("strength", 0.22 if rainy else 0.09)
 
 ## Cánh hoa anh đào rơi chéo qua sân ga
@@ -238,6 +241,9 @@ func _process(delta: float) -> void:
 	# Sân ga: không phóng nhỏ hơn 2 lần khi cận để khung cửa vẽ sẵn không lọt vào
 	var zb := lerpf(1.0, 2.05, k)
 	var bc := wide.lerp(Vector2(clampf(look.x, 645, 678), 318), k)
+	if _pics.wedding.visible:
+		zb = lerpf(1.0, 1.55, k)
+		bc = wide.lerp(Vector2(650, 330), k)
 	if _pics.sakuragawa.visible:
 		# Lùi ra hơn một chút để thấy trọn biển tên ga
 		zb = lerpf(1.0, 1.5, k)

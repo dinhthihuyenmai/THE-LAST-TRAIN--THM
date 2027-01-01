@@ -21,7 +21,7 @@ const STOPS := [
 	{"girls": ["hong"], "min_monsters": 0, "max_monsters": 0, "clues": 0, "station": "moonlit", "name": "Ga Nguyệt Dạ",
 		"night": "china_night", "dawn": "china_day"},
 	# Chặng 6: Hỷ Nương, cô dâu ma. Lên tàu rồi mới hỏi 3 câu; đúng cả 3 câu thì tặng bùa Hồng Hỷ
-	{"girls": ["hy"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Song Hỷ",
+	{"girls": ["hy"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "wedding", "name": "Ga Song Hỷ",
 		"night": "china_night", "dawn": "china_day"},
 	# Chặng 7: Bạch Linh, hồ ly tinh giả dạng mỹ nữ, luôn là quái vật
 	{"girls": ["bach"], "min_monsters": 1, "max_monsters": 1, "clues": 3, "station": "lantern", "name": "Ga Phố Đèn Lồng",
@@ -334,7 +334,7 @@ const DIALOGS := {
 				[
 					"Sao cô lại mang theo kiếm?",
 					"Đi đường ban đêm, có thứ này bên người vẫn yên tâm hơn.",
-					true
+					"smile"
 				]
 			]
 		},
@@ -344,7 +344,7 @@ const DIALOGS := {
 				[
 					"Cô đang sợ thứ gì à?",
 					"Sợ ư? Có lẽ thứ nên sợ là chúng mới phải.",
-					true
+					"fierce"
 				],
 				[
 					"Trên tay áo cô có máu kìa.",
@@ -353,7 +353,7 @@ const DIALOGS := {
 				[
 					"Cô có nghe thấy tiếng gì không?",
 					"Có. Chúng đã gọi tên tôi từ lúc anh đến đây rồi.",
-					true
+					"fierce"
 				]
 			]
 		},
@@ -371,7 +371,7 @@ const DIALOGS := {
 				[
 					"Kiếm của cô từng giết người chưa?",
 					"Đã từng. Ít nhất thì trước khi rút kiếm, tôi vẫn nghĩ họ là người.",
-					true
+					"fierce"
 				]
 			]
 		}
@@ -389,7 +389,7 @@ const DIALOGS := {
 					"Hôm nay là ngày thành thân của ta. Bộ hỷ phục này do mẫu thân tự tay may đấy."
 				],
 				[
-					"Kiệu hoa của cô đâu rồi?",
+					"Sao cô lại xuống kiệu một mình?",
 					"Ta vừa rời kiệu để đi tìm chàng. Lẽ ra chàng đã đến đón ta từ lâu rồi.",
 					"cry"
 				]
@@ -667,7 +667,7 @@ const ARRIVAL := {
 	"kuchi": "Một phụ nữ mặc áo khoác màu be đứng dưới ánh đèn sân ga. Cô liên tục chỉnh lại chiếc khẩu trang.",
 	"dao": "Một cô gái mặc đạo phục đứng trên sân ga. Bên hông cô là một thanh kiếm và vài lá bùa vàng.",
 	"hong": "Một nữ kiếm khách vận đồ đỏ đen đứng dưới ánh trăng. Trên cổ tay áo cô còn vương một vệt máu.",
-	"hy": "Dưới ánh đèn lồng đỏ, một cô dâu đứng chờ một mình. Khách dự tiệc đâu cả rồi?",
+	"hy": "Kiệu hoa đã dừng bên sân ga. Dưới ánh đèn lồng, chỉ còn cô dâu đứng đợi.",
 	"bach": "Một thiếu nữ tóc trắng đứng giữa con phố đèn lồng. Vừa bắt gặp ánh mắt bạn, cô đã mỉm cười.",
 	"tuyet": "Dưới mái hiên, một cô gái áo xanh đang gảy đàn tỳ bà. Tiếng đàn bỗng ngắt giữa chừng.",
 	"victoria": "Cô gái đội mũ kẻ ô cúi xuống quan sát nền sân ga. Thấy tàu dừng, cô đứng dậy, phủi nhẹ tay áo.",
