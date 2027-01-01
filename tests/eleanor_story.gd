@@ -6,18 +6,20 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Engine.time_scale = 35
-	for choice in [-1, 0, 1, 2, 2]:
+	var cast := ["yuki", "dao", "hong", "tuyet", "victoria", "amelia"]
+	for scenario in [[-1, 6], [0, 6], [1, 0], [2, 6], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 0]]:
+		var choice: int = scenario[0]
 		var game = load("res://scenes/main.tscn").instantiate()
 		root.add_child(game)
 		await process_frame
 		game.hud.hide_card()
 		game.stop = 12
-		if choice != 1 and not (choice == 2 and get_meta("full", false)):
-			for id in ["yuki", "dao", "hong", "tuyet", "victoria", "amelia"]:
-				game.aboard.append(id)
-				game.ride.add_passenger(id)
-			if choice == 2:
-				set_meta("full", true)
+		var guests = cast.slice(6 - scenario[1])
+		if scenario[1] == 3:
+			guests = ["yuki", "hong", "tuyet"]
+		for id in guests:
+			game.aboard.append(id)
+			game.ride.add_passenger(id)
 		var count = game.aboard.size()
 		game._set_charm(true)
 		game._arrive()
@@ -44,8 +46,36 @@ func _run() -> void:
 				if person.id in ["dao", "amelia"]:
 					assert(person.position.y > 536 and person.height * person.scale.y > 332)
 					assert(absf(person.position.x - game.ride.guest.position.x) > 250)
+			if count == 6:
+				assert(game.ticket_scene == null and game.ride.guest.visible)
+				assert(not game.ride.passenger_layer.visible)
+				while game.ride.near < 1.3:
+					await process_frame
+				assert(game.ticket_scene == null and game.ride.guest.visible)
+				while game.ticket_scene == null:
+					await process_frame
+				assert(game.ticket_faces.is_empty() and not game.ride.guest.visible)
+				assert(game.ticket_scene.get_child(0).texture.resource_path.ends_with("ticket_check.webp"))
+			var gone := 0
+			var seen := []
 			while game.phase != "quiz":
+				if game.ticket_scene and not game.ticket_faces.is_empty():
+					if count < 6:
+						assert(game.ticket_faces.size() == 1 and game.ticket_scene.get_child_count() == 1)
+						var active = game.ticket_faces.keys()[0]
+						var art = game.ticket_faces[active]
+						assert(art.texture.resource_path == "res://assets/tickets/%s.webp" % active)
+						if seen.is_empty() or seen.back() != active:
+							seen.append(active)
+					else:
+						assert(game.ticket_faces.size() == 6)
+					for person in game.ride.people:
+						if not person.visible:
+							gone = maxi(gone, game.ride.people.find(person) + 1)
 				await process_frame
+			if count < 6:
+				assert(seen == game.aboard)
+			assert(gone == count and game.ticket_scene == null and game.ride.guest.visible)
 			assert(game.hud.answers.visible and game.ride.guest._mood == "punch")
 			for person in game.ride.people:
 				assert(not person.visible)

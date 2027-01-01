@@ -58,7 +58,13 @@ func run_scene() -> void:
 	game.stop = 8
 	check(not game._ride_line().contains("ngồi xuống"), "Do not repeat Tuyết boarding after Bạch Linh")
 	game.ride.add_passenger("victoria")
-	check(game.ride.people.back().body.texture.resource_path.ends_with("victoria/ride.webp"), "Victoria must carry her notebook on board")
+	var victoria = game.ride.people.back()
+	var previous_scene = game.ride.scene
+	for scene in ["car", "europe_day", "car"]:
+		game.ride.show_scene(scene)
+		var pose := "seated" if scene == "car" else "ride"
+		check(victoria.body.texture.resource_path.ends_with("victoria/%s.webp" % pose), "Victoria pose in " + scene)
+	game.ride.show_scene(previous_scene)
 	game.aboard.append("victoria")
 	var before = game.aboard.duplicate()
 	var left = game.left_behind
