@@ -556,11 +556,17 @@ func _step_inside(g: Girl) -> Girl:
 	await _wait(0.8)
 	return k
 
+func _dao_cast() -> void:
+	sounds.chime.play()
+	hud.cut_in(preload("res://assets/characters/dao/seal.webp"))
+	await _wait(1.55)
+	await hud.cut_out()
+
 ## Lá bùa của Thanh Dao giữ quái vật bất động vài giây, rồi cháy hết
 func _try_seal(g: Girl) -> void:
 	if skill != "seal":
 		return
-	sounds.chime.play()
+	await _dao_cast()
 	hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
 	await g.seal()
 	hud.say("", "Lá bùa cháy rụi... tà linh cử động trở lại!")
@@ -748,7 +754,7 @@ func _attack(g: Girl) -> void:
 			await get_tree().create_timer(0.12).timeout
 		await get_tree().create_timer(0.35).timeout
 	if skill == "seal" and "hong" in aboard:
-		sounds.chime.play()
+		await _dao_cast()
 		hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
 		await g.seal(true)
 		await _wait(1.6)
@@ -774,7 +780,7 @@ func _attack(g: Girl) -> void:
 ## Diệp Hồng đứng dậy, rút kiếm và chém tà linh bị thương
 func _hong_strikes(g: Girl) -> void:
 	hud.say("Thanh Dao", "“Diệp Hồng! Ngay bây giờ!”")
-	hud.cut_in(load("res://assets/characters/hong/slash.png"))
+	hud.cut_in(load("res://assets/characters/hong/slash.webp"))
 	await _wait(1.7)
 	hud.say(GameData.NAMES.hong, "“%s”" % GameData.HONG_LINE)
 	await _wait(2.6)
@@ -942,7 +948,7 @@ func _hy_attacks(k: Girl) -> void:
 	hud.box.visible = false
 	if skill == "seal" and "hong" in aboard:
 		hud.flash.color = Color(0.03, 0, 0.02, 0.15)
-		sounds.chime.play()
+		await _dao_cast()
 		hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
 		await k.seal(true)
 		await _wait(1.6)
@@ -1025,7 +1031,7 @@ func _eve_aboard(g: Girl) -> void:
 
 ## Lá bùa bay tới nhưng chỉ trượt khỏi người cô ta rồi rơi xuống
 func _seal_fails(k: Girl) -> void:
-	sounds.chime.play()
+	await _dao_cast()
 	hud.say("", "Lá bùa của Thanh Dao bay vút tới...", true)
 	await k.shrug_off()
 	hud.say("Thanh Dao", "“Không có tác dụng... Cô ta là con người!”", true)

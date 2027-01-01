@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>The Last Train</title>
-<meta name="game-version" content="5663ff8">
+<meta name="game-version" content="Yuki-02">
 <meta name="claude:search" content="A first-person light horror game in Vietnamese. The player rides a mysterious night train, watches kimono-clad girls waiting at a cherry blossom station, looks for clues and chooses whether to open the door to humans or disguised monsters. Dark purple and lantern orange 3D scenes with anime characters. Playable prototype.">
 <style>
 html,body{margin:0;height:100%;background:#0d0a17;color:#f1ecff;overflow:hidden;touch-action:none;color-scheme:dark;font:17px/1.5 system-ui,sans-serif}
@@ -18,7 +18,7 @@ canvas{display:block;outline:none}
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Trình duyệt này không hỗ trợ canvas.</canvas>
-<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · 5663ff8</p></div>
+<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Yuki-02</p></div>
 <script>window.EMBED={"index.wasm": "index_wasm.txt", "index.pck": "index_pck.txt+index_pck2.txt"}</script>
 <script>
 {
@@ -32,9 +32,9 @@ const unpack = async (id) => {
   w.write(a).then(() => w.close());
   return new Response(d.readable).arrayBuffer();
 };
-// Bản web 5663ff8 dùng lại dữ liệu hình ảnh và âm thanh của bản xuất trước.
+// Bản web Yuki-02 dùng lại dữ liệu hình ảnh và âm thanh của bản xuất trước.
 // Ghép phần thay đổi trước khi Godot mở gói. Xuất lại toàn bộ bằng shell/build.sh
-// sẽ thay trang này bằng bộ nạp mặc định và có thể xóa story_5663ff8.txt.
+// sẽ thay trang này bằng bộ nạp mặc định và có thể xóa story_yuki_0.txt+story_yuki_1.txt+story_yuki_2.txt+story_yuki_3.txt+story_yuki_4.txt+story_yuki_5.txt+story_yuki_6.txt.
 function mergeStory(base, patch) {
   const decoder = new TextDecoder();
   const entries = new Map();
@@ -86,7 +86,7 @@ window.fetch = async (u, o) => {
   const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
   if (EMBED && EMBED[name]) {
     const data = name === 'index.pck'
-      ? mergeStory(...await Promise.all([unpack(EMBED[name]), unpack('story_5663ff8.txt')]))
+      ? mergeStory(...await Promise.all([unpack(EMBED[name]), unpack('story_yuki_0.txt+story_yuki_1.txt+story_yuki_2.txt+story_yuki_3.txt+story_yuki_4.txt+story_yuki_5.txt+story_yuki_6.txt')]))
       : await unpack(EMBED[name]);
     return new Response(data, {headers: {'Content-Type': type, 'Content-Length': String(data.byteLength)}});
   }

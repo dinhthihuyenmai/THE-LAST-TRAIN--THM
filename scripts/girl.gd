@@ -42,12 +42,16 @@ var _glow: Sprite2D
 var _pulse: Tween
 var _phase := randf() * TAU
 
+func _art_path(pose: String) -> String:
+	var ext := "webp" if id == "yuki" else "png"
+	return "res://assets/characters/%s/%s.%s" % [id, pose, ext]
+
 func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	id = p_id
 	is_monster = monster
 	clues = p_clues
 	for s in ["idle", "blink", "monster", "smile"]:
-		var path := "res://assets/characters/%s/%s.png" % [id, s]
+		var path := _art_path(s)
 		if ResourceLoader.exists(path):
 			_tex[s] = load(path)
 	var m: Array = META[id]
@@ -326,7 +330,7 @@ func express(mood: String, time := 0.35) -> void:
 		await _slide("smile", 1.0, 0.0, time)
 	_mood = mood
 	if mood != "":
-		_mat.set_shader_parameter("tex3", load("res://assets/characters/%s/%s.png" % [id, mood]))
+		_mat.set_shader_parameter("tex3", load(_art_path(mood)))
 		smiling = true
 		await _slide("smile", 0.0, 1.0, time)
 

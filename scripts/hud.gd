@@ -27,6 +27,7 @@ var card_more := Button.new()  # lối vào thẳng chặng Diệp Hồng
 var scare := TextureRect.new()
 var flash := ColorRect.new()
 var band := Control.new()           # khung chen ngang khi có người ra tay
+var band_motion: Tween
 var band_art := TextureRect.new()
 var charm := HBoxContainer.new()     # bùa Hồng Hỷ đang giữ
 var gift := TextureRect.new()       # túi gấm hiện giữa màn hình
@@ -220,6 +221,8 @@ func _build_band() -> void:
 
 ## Dải hình chen ngang: người ra tay lướt vào từ bên phải, thấy từ đầu tới thắt lưng
 func cut_in(tex: Texture2D) -> void:
+	if band_motion and band_motion.is_valid():
+		band_motion.kill()
 	band_art.texture = tex
 	band.visible = true
 	band.modulate.a = 0.0
@@ -228,6 +231,7 @@ func cut_in(tex: Texture2D) -> void:
 	var x := band.size.x * 0.5 - band_art.size.x * 0.52
 	band_art.position = Vector2(band.size.x, band.size.y * 0.02)
 	var t := create_tween()
+	band_motion = t
 	t.tween_property(band, "modulate:a", 1.0, 0.12)
 	t.parallel().tween_property(band_art, "position:x", x + 14.0, 0.38).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	t.tween_property(band_art, "position:x", x - 14.0, 5.0)

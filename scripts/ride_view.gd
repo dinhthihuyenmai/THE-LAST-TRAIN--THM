@@ -42,6 +42,9 @@ const SCENES := {
 		"poster": Vector4(1174, 160, 1304, 310), "night": 0.0, "car": 0.0, "tint": Color(0.95, 0.86, 0.82),
 	},
 }
+const YUKI_SEAT := Vector2(501, 642)
+const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
+const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
 var world := Node2D.new()
 var picture := Sprite2D.new()
@@ -69,6 +72,11 @@ func _ready() -> void:
 	_mat.set_shader_parameter("mask", load("res://assets/scenery/ride_car_mask.png"))
 	show_scene("car")
 
+func _passenger_pose(g: Girl) -> void:
+	g.body.modulate = SCENES[scene].tint
+	if g.id == "yuki":
+		g.body.texture = YUKI_SEATED if scene == "car" else YUKI_STANDING
+
 func show_scene(id: String) -> void:
 	scene = id
 	var s: Dictionary = SCENES[id]
@@ -77,7 +85,7 @@ func show_scene(id: String) -> void:
 	for k in ["panes", "poster", "night", "car"]:
 		_mat.set_shader_parameter(k, s[k])
 	for g in people:
-		g.body.modulate = s.tint
+		_passenger_pose(g)
 
 func add_passenger(id: String) -> void:
 	var g := Girl.new()
@@ -85,7 +93,7 @@ func add_passenger(id: String) -> void:
 	g.setup(id + "_ride" if Girl.META.has(id + "_ride") else id, false, [])
 	g.mirror.visible = false
 	g._set_param("wind", 0.25)
-	g.body.modulate = SCENES[scene].tint
+	_passenger_pose(g)
 	world.add_child(g)
 	people.append(g)
 
@@ -133,6 +141,9 @@ func _process(delta: float) -> void:
 	# Màn hình dẹt: giữ trọn phần trên của ảnh, chỉ cắt bớt sàn tàu nằm sau khung thoại
 	var corner := Vector2(view.x * 0.5 - SIZE.x * 0.5 * s, -0.0175 * SIZE.y * s)
 	world.position = corner - _look * SIZE * 0.03 * s + shake
+	# Giữ ghế bên trái trong khung khi người chơi cầm điện thoại dọc.
+	if scene == "car" and not guest and people.any(func(g): return g.id == "yuki"):
+		world.position.x = minf(0.0, maxf(world.position.x, (110.0 - YUKI_SEAT.x) * s))
 	var left := -world.position.x / s
 	if guest:
 		# Đứng trên cùng mặt sàn với hành khách khác, rồi bước lại gần theo đúng phối cảnh,
@@ -154,6 +165,12 @@ func _process(delta: float) -> void:
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
+			if g.id == "yuki":
+				g.scale = Vector2.ONE * 308.0 / g.height
+				g.position = YUKI_SEAT
+				g.rotation = 0.0
+				g.z_index = 0
+				continue
 			# Đứng trên sàn toa; càng lùi về cuối toa thì càng nhỏ (đường chân trời ở y = 326)
 			var floor_y := _floor_y(view, s)
 			g.scale = Vector2.ONE * _tall(floor_y) / g.height
