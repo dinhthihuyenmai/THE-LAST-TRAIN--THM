@@ -65,6 +65,7 @@ func _on_action(a: String) -> void:
 				hud.scare.visible = false
 				hud.flash.color = Color(0, 0, 0, 0)
 				ride.dismiss()
+				ride.set_ritual_focus(false)
 				ride.visible = false
 				ride.speed = 0.0
 				sounds.train.stop()
@@ -598,6 +599,9 @@ func _step_inside(g: Girl) -> Girl:
 	ride.visible = true
 	ride.speed = 2.0
 	var k := ride.welcome(g.id)
+	if g.id == "agnes":
+		ride.set_ritual_focus(true)
+		create_tween().tween_property(ride, "near", 1.22, 1.35).set_trans(Tween.TRANS_SINE)
 	k.clues = g.clues
 	sounds.train.volume_db = -30
 	sounds.train.play()
@@ -1064,7 +1068,7 @@ func _hy_fades(k: Girl, text: String) -> void:
 ## Từ cảnh trong toa đi tiếp tới ga sau
 func _leave_car() -> void:
 	ride.dismiss()
-	ride.near = 0.0
+	ride.set_ritual_focus(false)
 	sounds.train.volume_db = 0.0
 	_next_stop()
 
@@ -1129,14 +1133,17 @@ func _agnes_aboard(g: Girl) -> void:
 		await _wait(0.12)
 	await _speak("Agnes", "Xin hãy đón nhận lễ vật mà con dâng lên.")
 	await nun.express("")
+	create_tween().tween_property(ride, "near", 0.92, 1.2).set_trans(Tween.TRANS_SINE)
 	await nun.become("reveal", 1.2)
 	await _speak("Agnes", "Ngài thực sự đã đến!")
+	create_tween().tween_property(ride, "near", 1.04, 0.75)
 	await nun.become("summon", 0.75)
 	await _speak("Agnes", "Đừng sợ. Được trở thành lễ vật của ngài là một vinh dự.")
 	hud.box.visible = false
 	# Chỉ thực thể này được phong ấn. Không thêm nữ tu vào danh sách cứu hộ.
 	ride.dismiss()
 	var demon := ride.welcome("agnes_demon")
+	ride.near = 0.42
 	demon.modulate.a = 0.0
 	sounds.scream.play()
 	var rush := create_tween().set_parallel()
@@ -1165,14 +1172,18 @@ func _agnes_aboard(g: Girl) -> void:
 
 func _agnes_fade(demon: Girl, purified: bool) -> void:
 	var retreat := create_tween().set_parallel()
-	retreat.tween_property(ride, "near", 0.0, 0.6)
+	retreat.tween_property(ride, "near", 0.55, 0.6)
 	retreat.tween_property(demon, "modulate:a", 0.0, 0.6)
 	await retreat.finished
 	ride.dismiss()
 	var nun := ride.welcome("agnes")
-	await nun.become("fade", 0.4)
+	nun.modulate.a = 0.0
+	ride.near = 1.21
+	await nun.become("fade", 0.01)
+	create_tween().tween_property(ride, "near", 1.52, 3.0).set_trans(Tween.TRANS_SINE)
+	await create_tween().tween_property(nun, "modulate:a", 1.0, 0.45).finished
 	hud.say("Agnes", "“Ngài…? Con đã làm đúng lời ngài dặn mà…”")
-	await _wait(2.0)
+	await _wait(3.0)
 	await create_tween().tween_property(nun, "modulate", Color(0.06, 0.04, 0.05, 0), 1.6).finished
 	if purified:
 		await _amelia_after()

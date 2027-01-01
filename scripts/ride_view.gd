@@ -55,6 +55,7 @@ var world := Node2D.new()
 var picture := Sprite2D.new()
 var people: Array[Girl] = []
 var guest: Girl          # người vừa bước vào, đứng ngay trước mặt
+var ritual_shade := ColorRect.new()
 var near := 0.0          # 0: ở cửa toa, 1: sát trước mặt người chơi
 var speed := 0.0
 var scene := ""
@@ -74,6 +75,12 @@ func _ready() -> void:
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.z_index = -2
 	world.add_child(picture)
+	ritual_shade.color = Color(0.01, 0.01, 0.03, 0.4)
+	ritual_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ritual_shade.z_index = -1
+	ritual_shade.size = SIZE
+	ritual_shade.visible = false
+	world.add_child(ritual_shade)
 	# Khóa hiệu ứng chuyển động vào ô kính, tránh phủ lên gỗ và ghế.
 	var mask := Image.create_empty(1344, 756, false, Image.FORMAT_L8)
 	mask.fill(Color.BLACK)
@@ -133,6 +140,12 @@ func welcome(id: String) -> Girl:
 func slash(g: Girl) -> void:
 	StationView.add_slash(root, world.position + (g.position - Vector2(0, g.height * 0.62) * g.scale) * world.scale, world.scale.x * g.scale.x)
 
+func set_ritual_focus(active: bool) -> void:
+	ritual_shade.visible = active
+	for passenger in people:
+		passenger.visible = not active
+	near = 1.0 if active else 0.0
+
 func dismiss() -> void:
 	if guest:
 		guest.queue_free()
@@ -167,7 +180,7 @@ func _process(delta: float) -> void:
 	if scene == "car":
 		# Cố định toàn bộ chiều ngang ghế. Màn hình dài cắt bớt trần trước.
 		world.position = Vector2(0, (view.y - SIZE.y * s) * 0.72)
-		if view.y < SIZE.y * s - 8:
+		if not ritual_shade.visible and view.y < SIZE.y * s - 8:
 			world.position.y += shake.y
 	var left := -world.position.x / s
 	if guest:
@@ -185,6 +198,9 @@ func _process(delta: float) -> void:
 			var rush := 1.0 + (near - 1.0) * 1.4
 			feet += tall * 0.97 * (rush - 1.0)
 			tall *= rush
+		# Ảnh rơi lệ có thêm khoảng khói trên đỉnh, căn theo khuôn mặt.
+		if guest.id == "agnes" and guest._form == "fade":
+			feet -= tall * 0.13
 		guest.scale = Vector2.ONE * tall / guest.height
 		guest.position = Vector2(672.0, feet)
 	for i in people.size():

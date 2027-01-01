@@ -4,7 +4,7 @@ Game kinh dị nhẹ góc nhìn thứ nhất: bạn lái chuyến tàu đêm và
 
 ## Các chặng
 
-Story Mode gồm 11 chặng:
+Story Mode gồm 12 chặng:
 
 1. Yuki
 2. Sadako
@@ -15,12 +15,15 @@ Story Mode gồm 11 chặng:
 7. Hỷ Nương — Ga Song Hỷ
 8. Bạch Linh — Ga Phố Đèn Lồng
 9. Victoria — Ga Whitechapel
-10. Sister Agnes — Ga Thánh Đường
-11. Evelyn — Ga London
+10. Amelia Everly — Ga Thánh Đường
+11. Sister Agnes — Ga Thánh Đường (lần trở lại)
+12. Evelyn — Ga London
 
 Victoria có thể nhận xét về lời khai của Agnes nếu đang trên tàu. Hỏi lại không tăng cơ hội nhận gợi ý. Khi thua, bạn có thể chơi lại ngay tại ga đó.
 
-Kiểm thử sau khi nhập dự án: `godot --headless --script tests/agnes_story.gd`.
+Có thể cứu 6 hành khách. An Hồn Khúc có 15% cơ hội giúp oan hồn bình tâm (33% với Hỷ Nương). Thánh Quang Thanh Tẩy có 20% cơ hội trục xuất tà linh (33% với quỷ do Agnes triệu hồi), chỉ tiêu lượt khi Amelia thực sự ra tay. Các kỹ năng xét độc lập và dừng sau lần cứu thành công đầu tiên: Tuyết, Thanh Dao và Diệp Hồng, Amelia, rồi Hồng Hỷ.
+
+Kiểm thử sau khi nhập dự án: `godot --headless --script tests/story_defense.gd` và `godot --headless --script tests/agnes_story.gd`.
 
 ## Chơi và sửa
 

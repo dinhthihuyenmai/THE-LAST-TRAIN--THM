@@ -85,11 +85,15 @@ func run_scene() -> void:
 	await create_timer(5.0).timeout
 	check(game.remark.is_empty() and game.hud.line.text.contains("test"), "Fast 1A, 2A, 3C dropped Victoria's hint")
 	game._on_action("one")
+	var saw_close := false
 	while game.phase == "result":
+		if game.ride.guest and game.ride.guest.id == "agnes" and game.hud.line.text.contains("tự nguyện"):
+			saw_close = game.ride.near >= 0.9 and not game.ride.people[0].visible
 		await process_frame
+	check(saw_close, "Agnes must fill frame without other passengers from boarding")
 	check(game.phase == "over", "Unprotected invitation should be fatal")
 	game._on_action("card")
-	check(game.stop == route.find("agnes") and game.picked.id == "agnes" and game.aboard == before, "Retry must restore station 11")
+	check(game.ride.people[0].visible and game.stop == route.find("agnes") and game.picked.id == "agnes" and game.aboard == before, "Retry must restore station 11")
 	for branch in ["refuse", "charm", "sword"]:
 		game.stop = route.find("agnes")
 		game._arrive()
@@ -101,10 +105,10 @@ func run_scene() -> void:
 		var faded := false
 		while game.phase not in ["observe", "over"]:
 			if game.ride.guest and game.ride.guest.id == "agnes" and game.ride.guest._form == "fade":
-				faded = true
+				faded = game.ride.near >= 1.0 and not game.ride.people[0].visible
 			await process_frame
 		check(faded == (branch != "refuse"), branch + ": unexpected fade state")
-		check(game.stop == route.find("evelyn") and game.picked.id == "evelyn" and not game.ride.guest, branch + ": London not restored")
+		check(game.stop == route.find("evelyn") and game.picked.id == "evelyn" and not game.ride.guest and game.ride.people[0].visible and game.ride.near == 0.0, branch + ": London not restored")
 		check(game.charm == (branch != "charm"), branch + ": wrong charm consumption")
 		check(game.left_behind == left and "agnes" not in game.aboard, branch + ": wrong rescue count")
 	for choice in ["none", "one"]:
