@@ -123,6 +123,7 @@ func take_off_mask() -> void:
 
 ## Biến hẳn thành quỷ
 func turn_monster(time: float) -> void:
+	_form = "monster"
 	revealed = true
 	await _slide("morph", 0.0, 1.0, time)
 	for s in _mask:

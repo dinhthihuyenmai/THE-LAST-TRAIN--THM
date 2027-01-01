@@ -149,15 +149,48 @@ func run_scene() -> void:
 		game.tuyet_roll = 0.32
 		game._on_action("one")
 		var music := false
+		var seamless := false
 		for i in range(3):
 			while game.phase != "quiz":
 				await process_frame
 			game._on_action("answer%d" % (i if i < score else (i + 1) % 3))
 		while game.phase not in ["observe", "over"]:
 			music = music or game.sounds.zither.playing
+			if game.ride.guest and game.ride.guest._form == "cry":
+				seamless = game.ride.guest.body.texture.resource_path.ends_with("hy/monster.png")
 			await process_frame
 		check(game.picked.id == "bach" and music == (score <= 1), "Quiz: %d/3" % score)
+		check(seamless == (score <= 1), "Bride should fade directly from monster into crying pose")
 		check(game.charm == (score == 3), "Only a perfect score awards Hồng Hỷ")
+	game.ride.clear_people()
+	game.aboard.clear()
+	for id in ["yuki", "dao", "hong", "tuyet", "victoria", "amelia"]:
+		game.ride.add_passenger(id)
+		game.aboard.append(id)
+	game.stop = route.find("agnes")
+	game._arrive()
+	while game.phase != "observe":
+		await process_frame
+	game.skill = ""
+	game._set_charm(false)
+	game._on_action("one")
+	while game.phase == "result":
+		await process_frame
+	check(game.phase == "over", "Spent Amelia cannot save the driver again")
+	game._on_action("card")
+	while game.phase != "observe":
+		await process_frame
+	check(game.aboard.size() == 6 and game.ride.people.size() == 6 and game.aboard.count("amelia") == 1, "Duplicate after retry")
+	game.ride.visible = true
+	game.ride.show_scene("europe_day")
+	for width in [1280, 2560]:
+		game.ride.root.size = Vector2(width, 720)
+		game.ride._process(0.0)
+		var xs := []
+		for person in game.ride.people:
+			var head = person.global_transform * Vector2(0, -person.height)
+			check(person.visible and head.y >= 0 and head.y < 400 and head.x not in xs, "Missing head at %d: %s" % [width, head])
+			xs.append(head.x)
 	for player in game.sounds.values():
 		player.stop()
 	Engine.time_scale = 1

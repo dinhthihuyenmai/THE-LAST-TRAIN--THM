@@ -50,7 +50,18 @@ if (forced || !probe()) {
   const ctx = paper.getContext('2d', {alpha: false});
   const pics = {}, cache = new Map();
   let quality = 1, slow = 0, frame = 0, held = 0;
-  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  // Khi Chrome thu hồi bộ đệm, dựng lại ảnh từ Blob, không giữ canvas rỗng.
+  const sheet = (w, h) => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+    c.addEventListener('contextlost', () => {
+      cache.clear();
+      for (const p of Object.values(pics)) {
+        if (p.levels && p.levels.includes(c)) p.levels = null;
+      }
+    });
+    return c;
+  };
   const css = (c) => `rgba(${c.slice(0, 3).map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)).join()},${Math.min(1, Math.max(0, c[3]))})`;
   // Ảnh gốc kèm các bản thu nhỏ, để không phải thu nhỏ ảnh lớn ở mọi khung hình
   const small = (id, scale) => {
@@ -75,7 +86,7 @@ if (forced || !probe()) {
     cache.set(key, c);
     let area = 0;
     for (const v of cache.values()) area += v.width * v.height;
-    for (const [k, v] of cache) { if (area < 14e6 || k === key) break; area -= v.width * v.height; cache.delete(k); }
+    for (const [k, v] of cache) { if (area < 10e6 || k === key) break; area -= v.width * v.height; cache.delete(k); }
     return c;
   };
   const tint = (x, c, w, h) => {
@@ -255,7 +266,7 @@ if (forced || !probe()) {
       URL.revokeObjectURL(url);
       const old = Object.values(pics).filter((q) => q.levels).sort((a, b) => b.used - a.used);
       let area = 0;
-      for (const q of old) { area += q.levels[0].width * q.levels[0].height * 1.33; if (area > 45e6 && q.used < frame - 60) q.levels = null; }
+      for (const q of old) { area += q.levels[0].width * q.levels[0].height * 1.33; if (area > 28e6 && q.used < frame - 4) q.levels = null; }
     };
     i.onerror = () => { console.error('Không mở được ảnh ' + id); p.levels = [sheet(1, 1)]; p.busy = false; URL.revokeObjectURL(url); };
     i.src = url;

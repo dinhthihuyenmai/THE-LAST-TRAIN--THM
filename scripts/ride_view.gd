@@ -219,8 +219,10 @@ func _process(delta: float) -> void:
 		g.z_index = 0
 		if people.size() == 6:
 			# Sáu người đứng thành một hàng, không lặp vị trí của người thứ ba.
-			g.position = Vector2(left + view.x / s * (i + 0.5) / 6.0, 838.0)
-			g.scale = Vector2.ONE * minf(545.0, view.x / s * 0.39) / g.height
+			var row_height := minf(view.y * 0.76, view.x * 0.42)
+			var row_y := view.y * 0.17 + row_height
+			g.position = Vector2(left + view.x / s * (i + 0.5) / 6.0, (row_y - world.position.y) / s)
+			g.scale = Vector2.ONE * row_height / (s * g.height)
 			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
 			continue
 		if i >= 2:
