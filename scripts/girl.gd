@@ -43,7 +43,7 @@ var _pulse: Tween
 var _phase := randf() * TAU
 
 func _art_path(pose: String) -> String:
-	var ext := "webp" if id == "yuki" else "png"
+	var ext := "webp" if id in ["yuki", "tuyet"] else "png"
 	return "res://assets/characters/%s/%s.%s" % [id, pose, ext]
 
 func setup(p_id: String, monster: bool, p_clues: Array) -> void:

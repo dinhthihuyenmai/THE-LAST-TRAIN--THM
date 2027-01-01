@@ -1,7 +1,7 @@
 class_name RideView
 extends CanvasLayer
 ## Tàu chạy: nhìn dọc toa, nhìn ra cửa trong đêm mưa, và cảnh trời sáng ở đoạn kết.
-## Dùng ảnh của chủ dự án (1344x756); hành khách đã lên tàu đứng cạnh cửa sổ.
+## Tọa độ bố cục tính trên khung chuẩn 1344 × 756.
 
 const SIZE := Vector2(1344, 756)
 const HORIZON := 326.0  # đường chân trời trong ảnh toa tàu
@@ -42,7 +42,12 @@ const SCENES := {
 		"poster": Vector4(1174, 160, 1304, 310), "night": 0.0, "car": 0.0, "tint": Color(0.95, 0.86, 0.82),
 	},
 }
-const YUKI_SEAT := Vector2(501, 642)
+const CAR_U := preload("res://assets/scenery/car_u.webp")
+const TUYET_SEATED := preload("res://assets/characters/tuyet/seated.webp")
+const TUYET_STANDING := preload("res://assets/characters/tuyet/idle.webp")
+# Tọa độ chân và chiều cao. Hai chỗ trên ghế trái có độ sâu khác nhau.
+const SEATS := {"yuki": Vector3(114, 616, 314), "tuyet": Vector3(275, 544, 266)}
+const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria": 470.0}
 const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
 const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
@@ -69,18 +74,32 @@ func _ready() -> void:
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	picture.z_index = -2
 	world.add_child(picture)
-	_mat.set_shader_parameter("mask", load("res://assets/scenery/ride_car_mask.png"))
+	# Khóa hiệu ứng chuyển động vào ô kính, tránh phủ lên gỗ và ghế.
+	var mask := Image.create_empty(1344, 756, false, Image.FORMAT_L8)
+	mask.fill(Color.BLACK)
+	for x in [322, 464, 606, 749, 891]:
+		mask.fill_rect(Rect2i(x, 177, 131, 148), Color.WHITE)
+	for x in [0, 94, 175]:
+		var w := 71 if x == 0 else 60 if x == 94 else 50
+		var y := 156 if x == 0 else 181 if x == 94 else 198
+		for edge in [x, 1344 - x - w]:
+			mask.fill_rect(Rect2i(edge, y, w, 336 - y), Color.WHITE)
+	_mat.set_shader_parameter("mask", ImageTexture.create_from_image(mask))
 	show_scene("car")
 
 func _passenger_pose(g: Girl) -> void:
 	g.body.modulate = SCENES[scene].tint
 	if g.id == "yuki":
 		g.body.texture = YUKI_SEATED if scene == "car" else YUKI_STANDING
+	elif g.id == "tuyet":
+		g.body.texture = TUYET_SEATED if scene == "car" else TUYET_STANDING
+		g.body.offset = Vector2(-632, -1668) if scene == "car" else Vector2(-678.72, -1758)
+		g.body.scale = Vector2.ONE * g.height / (1628.0 if scene == "car" else 1673.0)
 
 func show_scene(id: String) -> void:
 	scene = id
 	var s: Dictionary = SCENES[id]
-	picture.texture = load("res://assets/scenery/ride_%s.png" % id)
+	picture.texture = CAR_U if id == "car" else load("res://assets/scenery/ride_%s.png" % id)
 	picture.scale = SIZE / picture.texture.get_size()
 	for k in ["panes", "poster", "night", "car"]:
 		_mat.set_shader_parameter(k, s[k])
@@ -133,6 +152,8 @@ func _process(delta: float) -> void:
 	# Lấp đầy màn hình, chừa chút lề để nhìn quanh theo chuột
 	var view := root.size
 	var s := maxf(view.x / SIZE.x, view.y / SIZE.y) * 1.035
+	if scene == "car":
+		s = view.x / SIZE.x
 	var mouse := root.get_local_mouse_position() / view - Vector2(0.5, 0.5)
 	_look = _look.lerp(mouse.clamp(Vector2(-0.5, -0.5), Vector2(0.5, 0.5)), 1.0 - exp(-delta * 4.0))
 	var time := Time.get_ticks_msec() * 0.001
@@ -141,9 +162,11 @@ func _process(delta: float) -> void:
 	# Màn hình dẹt: giữ trọn phần trên của ảnh, chỉ cắt bớt sàn tàu nằm sau khung thoại
 	var corner := Vector2(view.x * 0.5 - SIZE.x * 0.5 * s, -0.0175 * SIZE.y * s)
 	world.position = corner - _look * SIZE * 0.03 * s + shake
-	# Giữ ghế bên trái trong khung khi người chơi cầm điện thoại dọc.
-	if scene == "car" and not guest and people.any(func(g): return g.id == "yuki"):
-		world.position.x = minf(0.0, maxf(world.position.x, (110.0 - YUKI_SEAT.x) * s))
+	if scene == "car":
+		# Cố định toàn bộ chiều ngang ghế. Màn hình dài cắt bớt trần trước.
+		world.position = Vector2(0, (view.y - SIZE.y * s) * 0.72)
+		if view.y < SIZE.y * s - 8:
+			world.position.y += shake.y
 	var left := -world.position.x / s
 	if guest:
 		# Đứng trên cùng mặt sàn với hành khách khác, rồi bước lại gần theo đúng phối cảnh,
@@ -161,23 +184,21 @@ func _process(delta: float) -> void:
 			feet += tall * 0.97 * (rush - 1.0)
 			tall *= rush
 		guest.scale = Vector2.ONE * tall / guest.height
-		guest.position = Vector2(lerpf(600.0 if people.size() > 2 else 640.0, 672.0, k), feet)
+		guest.position = Vector2(672.0, feet)
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
-			if g.id == "yuki":
-				g.scale = Vector2.ONE * 308.0 / g.height
-				g.position = YUKI_SEAT
-				g.rotation = 0.0
-				g.z_index = 0
-				continue
-			# Đứng trên sàn toa; càng lùi về cuối toa thì càng nhỏ (đường chân trời ở y = 326)
-			var floor_y := _floor_y(view, s)
-			g.scale = Vector2.ONE * _tall(floor_y) / g.height
-			g.position = Vector2(_spot(i), floor_y)
+			if SEATS.has(g.id):
+				var seat: Vector3 = SEATS[g.id]
+				g.position = Vector2(seat.x, seat.y)
+				g.scale = Vector2.ONE * seat.z / g.height
+			else:
+				g.position = Vector2(STANDING.get(g.id, 1150.0), 536.0)
+				g.scale = Vector2.ONE * 332.0 / g.height
 			g.rotation = 0.0
-			g.z_index = 0
+			g.z_index = -1 if g.id != "yuki" else 0
 			continue
+		g.z_index = 0
 		if i >= 2:
 			# Người thứ ba trở đi đứng lùi lại phía sau, hai bên cửa rồi tới giữa cửa
 			g.z_index = -1
@@ -188,15 +209,6 @@ func _process(delta: float) -> void:
 		g.scale = Vector2.ONE * 660.0 / g.height
 		g.position = Vector2(maxf(205.0, left + 130.0) + i * 850.0, 880.0)
 		g.rotation = sin(time * 1.7 + i) * 0.006 * pace
-
-## Vị trí ngang của hành khách thứ i; có người vừa bước vào thì mọi người dạt sang phải
-func _spot(i: int) -> float:
-	var n := people.size()
-	if n <= 2:
-		return [815.0, 950.0][i]
-	var from: float = 755.0 if guest else [690.0, 600.0, 560.0][mini(n - 3, 2)]
-	var to: float = 1070.0 if guest else [1015.0, 1020.0, 1070.0][mini(n - 3, 2)]
-	return lerpf(from, to, float(i) / (n - 1))
 
 ## Chỗ đứng trên sàn toa, ngay trên khung thoại
 func _floor_y(view: Vector2, s: float) -> float:

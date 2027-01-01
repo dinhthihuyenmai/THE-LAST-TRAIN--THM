@@ -22,6 +22,7 @@ var ended_in := "dawn"  # cảnh trời sáng ở đoạn kết, theo vùng đ�
 signal chosen(i: int)  # câu trả lời trong phần hỏi đáp trên tàu
 var mask_reply := -1
 var extra_question := false
+var _intro_volume: Tween
 var talk_id := 0  # tăng lên để hủy câu thoại đang chờ
 
 func _ready() -> void:
@@ -113,6 +114,8 @@ func _travel() -> void:
 	phase = "travel"
 	_status()
 	hud.say("", _ride_line())
+	if stop == 8 and "tuyet" in aboard:
+		_play_zither(-9.0)
 	var t := create_tween()
 	t.tween_property(ride, "speed", 16.0, 2.0)
 	await get_tree().create_timer(GameData.CAR_TIME).timeout
@@ -181,7 +184,7 @@ func _passenger_chat() -> void:
 				script_lines = [["Thanh Dao","Vết máu trên tay áo cô…"],["Diệp Hồng","Cô nhận ra à?"],["Thanh Dao","Ừm. Thảo nào vẫn còn chút tà khí."],["Diệp Hồng","Yên tâm đi. Thứ để lại vết máu này không đuổi theo chúng ta được nữa đâu."]]
 		8:
 			if "tuyet" in aboard:
-				script_lines = [["Mộ Dung Tuyết","Đi đường dài thế này cũng thật buồn chán nhỉ? Nếu mọi người không ngại, để ta đàn một khúc nhé?"]]
+				script_lines = [["Mộ Dung Tuyết","Tiếng bánh tàu nghe cũng có nhịp đấy chứ. Để ta thử đàn theo nhé?"]]
 				if "yuki" in aboard:
 					script_lines.append_array([["Yuki","Chị ơi, cây đàn này gọi là gì thế ạ?"],["Mộ Dung Tuyết","Tỳ bà. Muội chưa từng thấy sao?"],["Yuki","Em chỉ thấy trong sách thôi. Chị cho em thử một chút được không?"],["Mộ Dung Tuyết","Được chứ. Nhưng trước tiên… lau vụn bánh trên tay đã nhé."],["Yuki","A! Em xin lỗi!"]])
 				elif "hong" in aboard:
@@ -211,7 +214,7 @@ func _ride_line() -> String:
 	if aboard[-1] == "victoria":
 		return "Tàu lại chạy tiếp. Victoria mở cuốn sổ nhỏ, ghi vội vài dòng."
 	if aboard[-1] == "tuyet":
-		return "Tàu lại chạy tiếp. Mộ Dung Tuyết ôm đàn đứng bên cửa sổ, khẽ nhìn về phía đường ray."
+		return "Mộ Dung Tuyết ngồi xuống cạnh Yuki, đặt đàn lên đùi rồi khẽ gảy vài nốt." if "yuki" in aboard else "Mộ Dung Tuyết ngồi xuống ghế bên trái, đặt đàn lên đùi rồi khẽ gảy vài nốt."
 	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
 
 func _arrive() -> void:
@@ -274,7 +277,12 @@ func _begin_observe() -> void:
 	hud.say(GameData.STOPS[stop].get("name", "Ga Nửa Đêm"), GameData.ARRIVAL[girls[0].id])
 	hud.buttons.talk.text = "Hỏi chuyện"
 	if girls[0].id == "tuyet":
-		_play_zither(-7.0)
+		# Tiếng tỳ bà nổi lên ngay khi sân ga hiện ra.
+		sounds.heart.volume_db = -24.0
+		sounds.ambient.volume_db = -8.0
+		_play_zither(-1.5)
+		_intro_volume = create_tween()
+		_intro_volume.tween_property(sounds.zither, "volume_db", -6.0, 1.0).set_delay(2.0)
 	talk_id += 1
 	for g in girls:
 		if g.id == "shiro":
@@ -583,6 +591,10 @@ func _play_zither(db: float) -> void:
 
 
 func _board(g: Girl) -> void:
+	if g.id == "tuyet":
+		if _intro_volume:
+			_intro_volume.kill()
+		create_tween().tween_property(sounds.zither, "volume_db", -45.0, 0.6)
 	g.state = "aboard"
 	g.set_focus(true)
 	sounds.chime.play()
@@ -645,7 +657,7 @@ func _leave() -> void:
 				humans += 1
 				if g.id in ["tuyet", "yuki"]:
 					g.express("sad")
-				if g.id == "tuyet":
+				if g.id == "tuyet" and not sounds.zither.playing:
 					_play_zither(-9.0)
 				elif g.id == "dao":
 					g.nod()
@@ -681,6 +693,9 @@ func _train_rolls() -> void:
 	create_tween().tween_property(sounds.train, "volume_db", 0.0, 2.5)
 
 func _next_stop() -> void:
+	if stop == 7:
+		sounds.zither.stop()
+		sounds.ambient.volume_db = 0.0
 	hud.portrait.visible = false
 	view.visible = false
 	ride.show_scene("car")
