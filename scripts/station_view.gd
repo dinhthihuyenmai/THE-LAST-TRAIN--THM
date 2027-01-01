@@ -56,6 +56,10 @@ func _ready() -> void:
 	_pics.london = _picture("res://assets/scenery/station_london.png")
 	_pics.london.scale = Vector2(0.78, 0.78)
 	_pics.london.position = Vector2(672 - 1450 * 0.78, FEET_Y - 910 * 0.78)
+	_pics.sunset = _picture("res://assets/scenery/station_sunset.webp")
+	# Giữ chân Eleanor trên sân ga bên trái, bên trong mép đường ray.
+	_pics.sunset.scale = Vector2.ONE * 1.16
+	_pics.sunset.position = Vector2(298, -208)
 	_pics.chapel = _picture("res://assets/scenery/cathedral.webp")
 	_pics.chapel.modulate = Color(1.0, 0.94, 0.82)
 	_pics.cathedral = _picture("res://assets/scenery/cathedral.webp")
@@ -150,8 +154,8 @@ func set_station(id: String) -> void:
 	_frame.scale = SIZE / _frame.texture.get_size()
 	_fit_outside()
 	var rainy := id in ["midnight", "lantern"]
-	_petals.visible = not rainy and id not in ["london", "wedding", "cathedral", "chapel"]
-	_rain.visible = id not in ["cathedral", "chapel"]
+	_petals.visible = not rainy and id not in ["london", "wedding", "cathedral", "chapel", "sunset"]
+	_rain.visible = id not in ["cathedral", "chapel", "sunset"]
 	_rain.material.set_shader_parameter("strength", 0.22 if rainy else 0.09)
 
 ## Cánh hoa anh đào rơi chéo qua sân ga

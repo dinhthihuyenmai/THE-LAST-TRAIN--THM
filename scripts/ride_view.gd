@@ -127,7 +127,7 @@ func add_passenger(id: String) -> void:
 
 func welcome(id: String) -> Girl:
 	guest = Girl.new()
-	guest.setup(id, id != "agnes", [])
+	guest.setup(id, id not in ["agnes", "eleanor"], [])
 	guest.mirror.visible = false
 	if id == "kuchi":
 		guest.smile(0.01)

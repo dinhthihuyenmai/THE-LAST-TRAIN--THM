@@ -11,7 +11,7 @@ func check(ok: bool, message: String) -> void:
 func _init() -> void:
 	for station in GameData.STOPS:
 		route.append(station.girls[0])
-	check(route == ["yuki", "shiro", "kuchi", "dao", "hong", "tuyet", "hy", "bach", "victoria", "amelia", "agnes", "evelyn"], "Expected 12 Story stops, got %s" % str(route))
+	check(route == ["yuki", "shiro", "kuchi", "dao", "hong", "tuyet", "hy", "bach", "victoria", "amelia", "agnes", "evelyn", "eleanor"], "Expected 13 Story stops, got %s" % str(route))
 	check(GameData.STOPS[6].station == "wedding", "Keep the bridal sedan at station 7")
 	var amelia: Array = GameData.DIALOGS.get("amelia", [])
 	check(amelia.size() == 3 and amelia.all(func(t): return t.choices.size() == 3), "Missing 3 x 3 Amelia dialogue")
@@ -199,3 +199,4 @@ func run_scene() -> void:
 	await process_frame
 	print("Story: ", "PASS" if failures == 0 else "%d failures" % failures)
 	quit(1 if failures else 0)
+

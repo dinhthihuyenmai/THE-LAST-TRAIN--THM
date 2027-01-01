@@ -4,6 +4,7 @@ extends Node2D
 
 ## Đỉnh đầu và bàn chân trong ảnh (pixel), và chiều cao trong cảnh rộng 1344x756.
 const META := {
+	"eleanor": [6, 1916, 474.0],
 	"amelia": [22, 1679, 474.0],
 	"agnes": [21, 1773, 474.0],
 	"agnes_demon": [0, 1307, 474.0],
@@ -71,7 +72,7 @@ func setup(p_id: String, monster: bool, p_clues: Array) -> void:
 	var k: float = height / (m[1] - m[0])
 	var size: Vector2 = _tex.idle.get_size()
 	_mat.shader = load("res://assets/shaders/girl_2d.gdshader")
-	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"yuki": 0.4, "kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3, "tuyet": 0.3, "evelyn": 0.3, "victoria": 0.3, "agnes": 0.2, "amelia": 0.25}.get(id, 1.0))
+	_mat.set_shader_parameter("wind", 0.0 if "wind" in clues else {"yuki": 0.4, "kuchi": 0.3, "dao": 0.3, "bach": 0.3, "hong": 0.3, "hy": 0.3, "tuyet": 0.3, "evelyn": 0.3, "victoria": 0.3, "agnes": 0.2, "eleanor": 0.18, "amelia": 0.25}.get(id, 1.0))
 	_mat.set_shader_parameter("seed", _phase)
 	_mat.set_shader_parameter("aspect", size.x / size.y)
 	_mat.set_shader_parameter("center", 0.505 if size.x > 1000 else 0.53)
