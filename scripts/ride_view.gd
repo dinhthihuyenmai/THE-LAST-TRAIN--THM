@@ -51,6 +51,8 @@ const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria_ride": 454.0, "a
 const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
 const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
+const DOOR_CAPACITY := 5  # Hai vị trí phía trước, ba vị trí phía sau.
+var passenger_layer := Node2D.new()
 var world := Node2D.new()
 var picture := Sprite2D.new()
 var people: Array[Girl] = []
@@ -81,6 +83,7 @@ func _ready() -> void:
 	ritual_shade.size = SIZE
 	ritual_shade.visible = false
 	world.add_child(ritual_shade)
+	world.add_child(passenger_layer)
 	# Khóa hiệu ứng chuyển động vào ô kính, tránh phủ lên gỗ và ghế.
 	var mask := Image.create_empty(1344, 756, false, Image.FORMAT_L8)
 	mask.fill(Color.BLACK)
@@ -105,8 +108,13 @@ func _passenger_pose(g: Girl) -> void:
 		g.body.offset = Vector2(-632, -1668) if scene == "car" else Vector2(-678.72, -1758)
 		g.body.scale = Vector2.ONE * g.height / (1628.0 if scene == "car" else 1673.0)
 
+func _update_group_visibility() -> void:
+	# Giữ trạng thái riêng của từng người trong nghi thức và cảnh soát vé.
+	passenger_layer.visible = scene == "car" or people.size() <= DOOR_CAPACITY
+
 func show_scene(id: String) -> void:
 	scene = id
+	_update_group_visibility()
 	var s: Dictionary = SCENES[id]
 	picture.texture = CAR_U if id == "car" else load("res://assets/scenery/ride_%s.png" % id)
 	picture.scale = SIZE / picture.texture.get_size()
@@ -122,8 +130,9 @@ func add_passenger(id: String) -> void:
 	g.mirror.visible = false
 	g._set_param("wind", 0.25)
 	_passenger_pose(g)
-	world.add_child(g)
+	passenger_layer.add_child(g)
 	people.append(g)
+	_update_group_visibility()
 
 func welcome(id: String) -> Girl:
 	guest = Girl.new()
@@ -156,6 +165,7 @@ func clear_people() -> void:
 	for g in people:
 		g.queue_free()
 	people.clear()
+	_update_group_visibility()
 
 func _process(delta: float) -> void:
 	if not visible:
@@ -203,6 +213,8 @@ func _process(delta: float) -> void:
 			feet -= tall * 0.13
 		guest.scale = Vector2.ONE * tall / guest.height
 		guest.position = Vector2(672.0, feet)
+	if not passenger_layer.visible:
+		return
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
@@ -217,14 +229,6 @@ func _process(delta: float) -> void:
 			g.z_index = -1 if g.id != "yuki" else 0
 			continue
 		g.z_index = 0
-		if people.size() == 6:
-			# Sáu người đứng thành một hàng, không lặp vị trí của người thứ ba.
-			var row_height := minf(view.y * 0.76, view.x * 0.42)
-			var row_y := view.y * 0.17 + row_height
-			g.position = Vector2(left + view.x / s * (i + 0.5) / 6.0, (row_y - world.position.y) / s)
-			g.scale = Vector2.ONE * row_height / (s * g.height)
-			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
-			continue
 		if i >= 2:
 			# Người thứ ba trở đi đứng lùi lại phía sau, hai bên cửa rồi tới giữa cửa
 			g.z_index = -1

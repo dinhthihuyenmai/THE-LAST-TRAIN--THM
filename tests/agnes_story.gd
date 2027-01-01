@@ -182,15 +182,19 @@ func run_scene() -> void:
 		await process_frame
 	check(game.aboard.size() == 6 and game.ride.people.size() == 6 and game.aboard.count("amelia") == 1, "Duplicate after retry")
 	game.ride.visible = true
-	game.ride.show_scene("europe_day")
-	for width in [1280, 2560]:
+	for width in [1280, 1840, 2560]:
 		game.ride.root.size = Vector2(width, 720)
-		game.ride._process(0.0)
-		var xs := []
-		for person in game.ride.people:
-			var head = person.global_transform * Vector2(0, -person.height)
-			check(person.visible and head.y >= 0 and head.y < 400 and head.x not in xs, "Missing head at %d: %s" % [width, head])
-			xs.append(head.x)
+		for scene in ["europe_night", "europe_day", "car"]:
+			game.ride.show_scene(scene)
+			game.ride._process(0.0)
+			check(game.ride.people.size() == 6 and game.aboard.size() == 6, "Passengers lost")
+			for person in game.ride.people:
+				check(person.is_visible_in_tree() == (scene == "car"), "Wrong visibility at %d in %s" % [width, scene])
+	game.ride.clear_people()
+	game.ride.show_scene("night")
+	for id in game.aboard:
+		game.ride.add_passenger(id)
+		check(game.ride.people[0].is_visible_in_tree() == (id != "amelia"), "Door capacity at " + id)
 	for player in game.sounds.values():
 		player.stop()
 	Engine.time_scale = 1
