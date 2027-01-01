@@ -333,8 +333,7 @@ const DIALOGS := {
 				],
 				[
 					"Sao cô lại mang theo kiếm?",
-					"Đi đường ban đêm, có thứ này bên người vẫn yên tâm hơn.",
-					"smile"
+					"Đi đường ban đêm, có thứ này bên người vẫn yên tâm hơn."
 				]
 			]
 		},
@@ -343,17 +342,15 @@ const DIALOGS := {
 			"choices": [
 				[
 					"Cô đang sợ thứ gì à?",
-					"Sợ ư? Có lẽ thứ nên sợ là chúng mới phải.",
-					"fierce"
+					"Sợ ư? Có lẽ thứ nên sợ là chúng mới phải."
 				],
 				[
-					"Trên tay áo cô có máu kìa.",
+					"Trên tay cô có máu kìa.",
 					"À… Vẫn chưa lau sạch sao? Không phải máu của tôi đâu."
 				],
 				[
 					"Cô có nghe thấy tiếng gì không?",
-					"Có. Chúng đã gọi tên tôi từ lúc anh đến đây rồi.",
-					"fierce"
+					"Có. Chúng đã gọi tên tôi từ lúc anh đến đây rồi."
 				]
 			]
 		},
@@ -370,8 +367,7 @@ const DIALOGS := {
 				],
 				[
 					"Kiếm của cô từng giết người chưa?",
-					"Đã từng. Ít nhất thì trước khi rút kiếm, tôi vẫn nghĩ họ là người.",
-					"fierce"
+					"Đã từng. Ít nhất thì trước khi rút kiếm, tôi vẫn nghĩ họ là người."
 				]
 			]
 		}
@@ -666,7 +662,7 @@ const ARRIVAL := {
 	"shiro": "Một cô gái mặc váy trắng đứng dưới mưa. Nước nhỏ xuống từ những lọn tóc che gần hết khuôn mặt cô.",
 	"kuchi": "Một phụ nữ mặc áo khoác màu be đứng dưới ánh đèn sân ga. Cô liên tục chỉnh lại chiếc khẩu trang.",
 	"dao": "Một cô gái mặc đạo phục đứng trên sân ga. Bên hông cô là một thanh kiếm và vài lá bùa vàng.",
-	"hong": "Một nữ kiếm khách vận đồ đỏ đen đứng dưới ánh trăng. Trên cổ tay áo cô còn vương một vệt máu.",
+	"hong": "Một nữ kiếm khách vận đồ đỏ đen đứng dưới ánh trăng. Đầu ngón tay cô còn vương chút máu.",
 	"hy": "Kiệu hoa đã dừng bên sân ga. Dưới ánh đèn lồng, chỉ còn cô dâu đứng đợi.",
 	"bach": "Một thiếu nữ tóc trắng đứng giữa con phố đèn lồng. Vừa bắt gặp ánh mắt bạn, cô đã mỉm cười.",
 	"tuyet": "Dưới mái hiên, một cô gái áo xanh đang gảy đàn tỳ bà. Tiếng đàn bỗng ngắt giữa chừng.",

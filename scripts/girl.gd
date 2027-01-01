@@ -7,13 +7,13 @@ const META := {
 	"yuki": [25, 1764, 472.0],
 	"shiro": [86, 1675, 458.0],
 	"dao": [140, 1984, 472.0],
-	"hong": [36, 1711, 476.0],
+	"hong": [4, 1526, 476.0],
 	"hy": [7, 1988, 480.0],
 	"bach": [15, 1912, 478.0],
 	"tuyet": [85, 1758, 476.0],
 	"victoria": [31, 1913, 474.0],
 	"evelyn": [11, 2228, 474.0],
-	"hong_ride": [36, 1711, 476.0],  # Diệp Hồng khoanh tay khi đứng trên tàu
+	"hong_ride": [4, 1526, 476.0],  # Diệp Hồng khoanh tay khi đứng trên tàu
 	"kuchi": [56, 1770, 466.0],
 }
 ## Vị trí mảnh khuôn mặt trong ảnh, và điểm khẩu trang còn vướng vào ngón tay
@@ -43,7 +43,7 @@ var _pulse: Tween
 var _phase := randf() * TAU
 
 func _art_path(pose: String) -> String:
-	var ext := "webp" if id in ["yuki", "tuyet"] or (id == "hong" and pose == "fierce") else "png"
+	var ext := "webp" if id in ["yuki", "tuyet", "hong", "hong_ride"] else "png"
 	return "res://assets/characters/%s/%s.%s" % [id, pose, ext]
 
 func setup(p_id: String, monster: bool, p_clues: Array) -> void:

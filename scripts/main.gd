@@ -181,7 +181,7 @@ func _passenger_chat() -> void:
 				script_lines = [["Thanh Dao","Lạ thật… Bên ngoài tà khí nặng như vậy, trong toa lại yên tĩnh đến bất thường."]]
 		5:
 			if "dao" in aboard and "hong" in aboard:
-				script_lines = [["Thanh Dao","Vết máu trên tay áo cô…"],["Diệp Hồng","Cô nhận ra à?"],["Thanh Dao","Ừm. Thảo nào vẫn còn chút tà khí."],["Diệp Hồng","Yên tâm đi. Thứ để lại vết máu này không đuổi theo chúng ta được nữa đâu."]]
+				script_lines = [["Thanh Dao","Vết máu trên tay cô…"],["Diệp Hồng","Cô nhận ra à?"],["Thanh Dao","Ừm. Thảo nào vẫn còn chút tà khí."],["Diệp Hồng","Yên tâm đi. Thứ để lại vết máu này không đuổi theo chúng ta được nữa đâu."]]
 		8:
 			if "tuyet" in aboard:
 				script_lines = [["Mộ Dung Tuyết","Tiếng bánh tàu nghe cũng có nhịp đấy chứ. Để ta thử đàn theo nhé?"]]
@@ -196,7 +196,7 @@ func _passenger_chat() -> void:
 				elif "dao" in aboard:
 					script_lines = [["Victoria","Những tờ giấy màu vàng kia dùng để làm gì vậy?"],["Thanh Dao","Trừ tà."],["Victoria","Cô thực sự tin vào ma quỷ sao?"],["Thanh Dao","Sau chuyến tàu này, có lẽ cô cũng sẽ tin thôi."]]
 				elif "hong" in aboard:
-					script_lines = [["Victoria","Tôi có thể hỏi về vết máu trên tay áo cô không?"],["Diệp Hồng","Không."],["Victoria","…Tôi đoán trước được câu trả lời ấy rồi."]]
+					script_lines = [["Victoria","Tôi có thể hỏi về vết máu trên tay cô không?"],["Diệp Hồng","Không."],["Victoria","…Tôi đoán trước được câu trả lời ấy rồi."]]
 	for pair in script_lines:
 		await _speak(pair[0], pair[1])
 
@@ -356,8 +356,10 @@ func _talk() -> void:
 	hud.buttons.talk.visible = false
 	hud.buttons.wide.visible = false
 	g.raise_head()
-	if g.id in ["dao", "hong"]:
+	if g.id == "dao":
 		g.stop_smiling()
+	elif g.id == "hong":
+		g.express("talk", 0.2)
 	if g.id in ["hy", "tuyet", "yuki", "evelyn", "victoria"]:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
