@@ -36,10 +36,6 @@ func _init() -> void:
 	check(GameData.agnes_hint(true, 0.329), "Victoria should notice just below 33%")
 	check(not GameData.agnes_hint(true, 0.33), "Threshold must be exclusive")
 	check(not GameData.agnes_hint(false, 0.0), "No hint without Victoria")
-	check(GameData.agnes_outcome(true, true, true) == "sword", "Use sword before charm")
-	check(GameData.agnes_outcome(true, false, true) == "charm", "A temporary seal needs backup")
-	check(GameData.agnes_outcome(false, true, false) == "death", "Hong alone cannot save the driver")
-	check(GameData.agnes_outcome(true, false, false) == "death", "Seal alone cannot save the driver")
 	call_deferred("run_scene")
 
 func run_scene() -> void:
@@ -125,6 +121,39 @@ func run_scene() -> void:
 		check(game.picked.id == "agnes", "Both routes lead to Agnes")
 		check(game.aboard.count("amelia") == int(choice == "one"), "Amelia counted incorrectly")
 		check(game.left_behind == missed + int(choice == "none"), "Wrong missed count")
+	# Cùng trúng: kiếm giữ bùa và lượt Amelia. Trượt không tiêu lượt.
+	for outcome in ["sword", "miss", "purify", "spent"]:
+		game.stop = route.find("agnes")
+		game._arrive()
+		while game.phase != "observe":
+			await process_frame
+		game._set_charm(true)
+		game.skill = "seal" if outcome == "sword" else ""
+		game.amelia_roll = 0.33 if outcome == "miss" else 0.32
+		game._on_action("one")
+		while game.phase not in ["observe", "over"]:
+			await process_frame
+		check(game.amelia_used == (outcome in ["purify", "spent"]), outcome + ": wrong use count")
+		check(game.charm == (outcome in ["purify", "sword"]), outcome + ": incorrect charm")
+		check(game.picked.id == "evelyn", outcome + ": not in London")
+	# Chơi đủ bốn mức điểm. Hai lần Tuyết trấn an liên tiếp không tốn lượt.
+	for score in range(4):
+		game.stop = route.find("hy")
+		game._arrive()
+		game._set_charm(false)
+		game.skill = "seal"
+		game.tuyet_roll = 0.32
+		game._on_action("one")
+		var music := false
+		for i in range(3):
+			while game.phase != "quiz":
+				await process_frame
+			game._on_action("answer%d" % (i if i < score else (i + 1) % 3))
+		while game.phase not in ["observe", "over"]:
+			music = music or game.sounds.zither.playing
+			await process_frame
+		check(game.picked.id == "bach" and music == (score <= 1), "Quiz: %d/3" % score)
+		check(game.charm == (score == 3), "Only a perfect score awards Hồng Hỷ")
 	for player in game.sounds.values():
 		player.stop()
 	Engine.time_scale = 1

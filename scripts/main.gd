@@ -23,6 +23,9 @@ signal chosen(i: int)  # câu trả lời trong phần hỏi đáp trên tàu
 var mask_reply := -1
 var extra_question := false
 var church_mentioned := false
+var amelia_used := false
+var amelia_roll := 1.0
+var tuyet_roll := 1.0
 var _intro_volume: Tween
 var talk_id := 0  # tăng lên để hủy câu thoại đang chờ
 
@@ -73,6 +76,7 @@ func _on_action(a: String) -> void:
 				ride.clear_people()
 				ride.show_scene("car")
 				aboard.clear()
+				amelia_used = false
 				_set_charm(false)
 				stop = 0
 				left_behind = 0
@@ -319,6 +323,9 @@ func _begin_observe() -> void:
 	warned = false
 	remark = ""
 	church_mentioned = false
+	# Gieo một lần khi quan sát, không phụ thuộc kỹ năng của đồng đội.
+	amelia_roll = randf() if "amelia" in aboard and not amelia_used else 1.0
+	tuyet_roll = randf() if "tuyet" in aboard else 1.0
 	var is_agnes := girls[0].id == "agnes"
 	if is_agnes:
 		var roll := randf()
@@ -564,13 +571,9 @@ func _kuchi_aboard(g: Girl) -> void:
 	sounds.heart.stop()
 	sounds.train.stop()
 	await _wait(1.3)
-	if skill == "seal":
-		# Cô vừa lao tới thì lá bùa chặn lại giữa chừng
-		hud.flash.color = Color(0.05, 0, 0.02, 0.3)
-		await create_tween().tween_property(ride, "near", 1.5, 0.25).finished
-		await _try_seal(k)
-		hud.flash.color = Color(0, 0, 0, 1)
-		await _wait(0.5)
+	hud.flash.color = Color(0.05, 0, 0.02, 0.3)
+	if await _rescue_spirit(k):
+		return
 	sounds.scream.play()
 	# Cô lao tới: ánh đèn lóe lên đúng một nhịp
 	hud.flash.color = Color(0.1, 0, 0.02, 0.25)
@@ -604,6 +607,94 @@ func _step_inside(g: Girl) -> Girl:
 	await hud.fade(0.0, 0.6)
 	await _wait(0.8)
 	return k
+
+func _defense(target: String) -> Array[String]:
+	return StoryDefense.resolve(target, aboard, skill, amelia_used, charm, tuyet_roll, amelia_roll)
+
+func _purify() -> void:
+	amelia_used = true
+	sounds.chime.play()
+	hud.cut_in(preload("res://assets/characters/amelia/purify.webp"))
+	await _speak("Amelia", "Cẩn thận! Đứng sau tôi!")
+	await hud.cut_out()
+	await create_tween().tween_property(hud.flash, "color", Color(1.0, 0.95, 0.74, 0.92), 0.45).finished
+	await create_tween().tween_property(hud.flash, "color", Color(1.0, 0.98, 0.86, 0.0), 0.75).finished
+
+func _amelia_after() -> void:
+	hud.cut_in(preload("res://assets/characters/amelia/welcome.webp"))
+	await _speak("Amelia", "Ổn rồi… Anh có bị thương ở đâu không?")
+	await hud.cut_out()
+
+func _calm_spirit(g: Girl) -> void:
+	_play_zither(-5.0)
+	hud.cut_in(preload("res://assets/characters/tuyet/seated.webp"))
+	await _speak("Mộ Dung Tuyết", "Khoan đã… Để ta thử một khúc nhạc.")
+	await hud.cut_out()
+	await _speak("Mộ Dung Tuyết", "Cô nương… Người mà cô đang đợi, hẳn cũng không muốn nhìn thấy cô như thế này.")
+	if g.id == "hy":
+		create_tween().tween_property(ride, "near", 0.55, 1.2)
+		await g.become("cry", 1.2)
+		await _speak("Hỷ Nương", "Khúc nhạc này… Ngày ấy… chàng cũng từng đàn cho thiếp nghe…")
+		await _speak("Mộ Dung Tuyết", "Nếu đã mệt rồi, hãy nghỉ ngơi một lát đi.")
+	else:
+		await g._slide("morph", 1.0, 0.0, 0.9)
+	await create_tween().tween_property(g, "modulate:a", 0.0, 1.6).finished
+	await _speak("Mộ Dung Tuyết", "Mong rằng ở nơi ấy… cô có thể gặp lại người mình thương.")
+	sounds.zither.stop()
+
+# Giải quyết một lần, cả khi ở ga (Sadako, Bạch Linh) và khi đã vào toa.
+func _rescue_spirit(g: Girl) -> bool:
+	var actions := _defense(g.id)
+	var result: String = actions.back()
+	if result == "calm":
+		await _calm_spirit(g)
+	elif result == "sword":
+		await _seal_and_strike(g)
+		if view.visible:
+			await _driven_off(g)
+			return true
+		hud.say("", GameData.HONG_SAVED)
+		await g.banish()
+		await _wait(3.0)
+	else:
+		if "seal" in actions:
+			await _try_seal(g)
+		if result == "death":
+			return false
+		if result == "purify":
+			await _purify()
+			await g.banish()
+			await _amelia_after()
+		elif view.visible:
+			await _charm_blocks(g)
+			return true
+		else:
+			await _use_charm_in_car()
+			await g.banish()
+	if view.visible:
+		await view.move_door(false)
+		_train_rolls()
+		await hud.fade(1.0, 0.5)
+		_next_stop()
+	else:
+		await hud.fade(1.0, 0.5)
+		_leave_car()
+	return true
+
+func _seal_and_strike(g: Girl) -> void:
+	await _dao_cast()
+	hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
+	await g.seal(true)
+	await _wait(1.6)
+	await _hong_strikes(g)
+
+func _use_charm_in_car() -> void:
+	_set_charm(false)
+	sounds.chime.play()
+	hud.say("", GameData.CHARM_USED)
+	await hud.show_gift(0.3)
+	await _wait(1.1)
+	await hud.hide_gift(true)
 
 func _dao_cast() -> void:
 	sounds.chime.play()
@@ -814,17 +905,7 @@ func _attack(g: Girl) -> void:
 				g.reveal()
 			await get_tree().create_timer(0.12).timeout
 		await get_tree().create_timer(0.35).timeout
-	if skill == "seal" and "hong" in aboard:
-		await _dao_cast()
-		hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
-		await g.seal(true)
-		await _wait(1.6)
-		await _hong_strikes(g)
-		await _driven_off(g)
-		return
-	await _try_seal(g)
-	if charm:
-		await _charm_blocks(g)
+	if await _rescue_spirit(g):
 		return
 	sounds.scream.play()
 	view.shake = 1.0
@@ -1007,20 +1088,8 @@ func _hy_attacks(k: Girl) -> void:
 	await _wait(2.6)
 	sounds.heart.stop()
 	hud.box.visible = false
-	if skill == "seal" and "hong" in aboard:
-		hud.flash.color = Color(0.03, 0, 0.02, 0.15)
-		await _dao_cast()
-		hud.say("", "Lá bùa của Thanh Dao bay vút tới, ghim chặt tà linh tại chỗ!", true)
-		await k.seal(true)
-		await _wait(1.6)
-		await _hong_strikes(k)
-		hud.say("", GameData.HONG_SAVED)
-		await k.banish()
-		await _wait(3.0)
-		await hud.fade(1.0, 0.6)
-		_leave_car()
+	if await _rescue_spirit(k):
 		return
-	await _try_seal(k)
 	sounds.train.stop()
 	sounds.scream.play()
 	hud.flash.color = Color(0.1, 0, 0.02, 0.25)
@@ -1074,13 +1143,13 @@ func _agnes_aboard(g: Girl) -> void:
 	rush.tween_property(demon, "modulate:a", 1.0, 0.22)
 	rush.tween_property(ride, "near", 0.74, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await rush.finished
-	var outcome := GameData.agnes_outcome(skill == "seal", "hong" in aboard, charm)
+	var actions := _defense(demon.id)
+	var outcome: String = actions.back()
 	if outcome == "sword":
-		await _dao_cast()
-		await demon.seal(true)
-		await _hong_strikes(demon)
+		await _seal_and_strike(demon)
 	else:
-		await _try_seal(demon)
+		if "seal" in actions:
+			await _try_seal(demon)
 		if outcome == "death":
 			sounds.train.stop()
 			await create_tween().tween_property(ride, "near", 1.8, 0.35).finished
@@ -1088,15 +1157,13 @@ func _agnes_aboard(g: Girl) -> void:
 			phase = "over"
 			hud.show_card("Bạn đã bị hiến tế", "Agnes là con người. Cô cần chính bạn mở cửa để hoàn thành nghi thức.\nHãy chú ý đến người đi cùng cô và những người mất tích sau buổi lễ.", "Chơi lại ga này", 0.8)
 			return
-		_set_charm(false)
-		sounds.chime.play()
-		hud.say("", GameData.CHARM_USED)
-		await hud.show_gift(0.3)
-		await _wait(1.1)
-		hud.hide_gift(true)
-	await _agnes_fade(demon)
+		if outcome == "purify":
+			await _purify()
+		else:
+			await _use_charm_in_car()
+	await _agnes_fade(demon, outcome == "purify")
 
-func _agnes_fade(demon: Girl) -> void:
+func _agnes_fade(demon: Girl, purified: bool) -> void:
 	var retreat := create_tween().set_parallel()
 	retreat.tween_property(ride, "near", 0.0, 0.6)
 	retreat.tween_property(demon, "modulate:a", 0.0, 0.6)
@@ -1107,6 +1174,8 @@ func _agnes_fade(demon: Girl) -> void:
 	hud.say("Agnes", "“Ngài…? Con đã làm đúng lời ngài dặn mà…”")
 	await _wait(2.0)
 	await create_tween().tween_property(nun, "modulate", Color(0.06, 0.04, 0.05, 0), 1.6).finished
+	if purified:
+		await _amelia_after()
 	await hud.fade(1.0, 0.6)
 	_leave_car()
 

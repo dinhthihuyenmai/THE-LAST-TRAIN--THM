@@ -850,8 +850,3 @@ const STARE_TIME := 6.0
 
 static func agnes_hint(victoria_aboard: bool, roll: float) -> bool:
 	return victoria_aboard and roll < VIC_CHANCE
-
-static func agnes_outcome(sealed: bool, hong_aboard: bool, has_charm: bool) -> String:
-	if sealed and hong_aboard:
-		return "sword"
-	return "charm" if has_charm else "death"
