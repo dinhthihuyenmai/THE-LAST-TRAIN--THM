@@ -20,6 +20,8 @@ var sure := false   # vào bằng lối riêng: cú phối hợp chắc chắn x
 var charm := false  # đang giữ bùa Hồng Hỷ
 var ended_in := "dawn"  # cảnh trời sáng ở đoạn kết, theo vùng đất vừa đi qua
 signal chosen(i: int)  # câu trả lời trong phần hỏi đáp trên tàu
+var mask_reply := -1
+var extra_question := false
 var talk_id := 0  # tăng lên để hủy câu thoại đang chờ
 
 func _ready() -> void:
@@ -114,6 +116,11 @@ func _travel() -> void:
 	var t := create_tween()
 	t.tween_property(ride, "speed", 16.0, 2.0)
 	await get_tree().create_timer(GameData.CAR_TIME).timeout
+	if stop == 1 and "yuki" in aboard:
+		await _speak("Yuki", "Anh có muốn ăn bánh không? Bánh vừa ra lò lúc em tan làm đấy.")
+		await _speak("Yuki", "À… đừng lấy cái nhân cà ri nhé. Em trai em mà biết thì nó lại giận em mất.")
+	else:
+		await _passenger_chat()
 	await hud.fade(1.0, 0.35)
 	var here: Dictionary = GameData.STOPS[stop]
 	if here.has("day"):
@@ -145,6 +152,13 @@ func _new_land(here: Dictionary) -> void:
 	hud.say("", here.get("day_line", "Trời sáng dần. Tàu băng qua một vùng đất khác..."))
 	await hud.fade(0.0, 0.8)
 	await _wait(4.0)
+	if stop == 3 and "yuki" in aboard:
+		await _speak("Yuki","Đẹp quá… Nhưng mà, chúng ta đang ở đâu vậy anh?")
+	if stop == 8:
+		if "yuki" in aboard:
+			await _speak("Yuki","Những tòa nhà kia trông giống trong sách em từng đọc quá. Chúng ta vẫn đang ở Nhật Bản chứ?")
+		if "dao" in aboard:
+			await _speak("Thanh Dao","Tà khí đã yếu đi rất nhiều từ khi chúng ta đến đây. Có lẽ đêm nay sẽ yên bình hơn một chút.")
 	await hud.fade(1.0, 0.5)
 	ride.show_scene(here.night)
 	hud.say("", here.get("night_line", "Màn đêm lại buông xuống. Những dãy đèn lồng hiện ra trong sương."))
@@ -156,17 +170,46 @@ func _new_land(here: Dictionary) -> void:
 	sounds.whistle.play()
 	hud.say("", "Tiếng còi tàu vang dài trong đêm. Tàu đang chậm lại...")
 
+func _passenger_chat() -> void:
+	var script_lines: Array = []
+	match stop:
+		4:
+			if "dao" in aboard:
+				script_lines = [["Thanh Dao","Lạ thật… Bên ngoài tà khí nặng như vậy, trong toa lại yên tĩnh đến bất thường."]]
+		5:
+			if "dao" in aboard and "hong" in aboard:
+				script_lines = [["Thanh Dao","Vết máu trên tay áo cô…"],["Diệp Hồng","Cô nhận ra à?"],["Thanh Dao","Ừm. Thảo nào vẫn còn chút tà khí."],["Diệp Hồng","Yên tâm đi. Thứ để lại vết máu này không đuổi theo chúng ta được nữa đâu."]]
+		8:
+			if "tuyet" in aboard:
+				script_lines = [["Mộ Dung Tuyết","Đi đường dài thế này cũng thật buồn chán nhỉ? Nếu mọi người không ngại, để ta đàn một khúc nhé?"]]
+				if "yuki" in aboard:
+					script_lines.append_array([["Yuki","Chị ơi, cây đàn này gọi là gì thế ạ?"],["Mộ Dung Tuyết","Tỳ bà. Muội chưa từng thấy sao?"],["Yuki","Em chỉ thấy trong sách thôi. Chị cho em thử một chút được không?"],["Mộ Dung Tuyết","Được chứ. Nhưng trước tiên… lau vụn bánh trên tay đã nhé."],["Yuki","A! Em xin lỗi!"]])
+				elif "hong" in aboard:
+					script_lines.append_array([["Diệp Hồng","Khúc đàn này… Tôi từng nghe ở đâu rồi."],["Mộ Dung Tuyết","Có lẽ cô từng ghé qua tửu lâu nơi ta biểu diễn."],["Diệp Hồng","Đàn tiếp đi. Lâu rồi tôi mới được yên tĩnh thế này."]])
+		9:
+			if "victoria" in aboard:
+				if "yuki" in aboard:
+					script_lines = [["Victoria","Em lên tàu từ ga nào vậy?"],["Yuki","Ga Nửa Đêm ạ."],["Victoria","Ga Nửa Đêm…? Ở khu nào của London thế?"],["Yuki","London ạ? Nhưng em sống ở Nhật Bản mà."],["Victoria","…Được rồi. Chuyện này bắt đầu thú vị hơn tôi tưởng."]]
+				elif "dao" in aboard:
+					script_lines = [["Victoria","Những tờ giấy màu vàng kia dùng để làm gì vậy?"],["Thanh Dao","Trừ tà."],["Victoria","Cô thực sự tin vào ma quỷ sao?"],["Thanh Dao","Sau chuyến tàu này, có lẽ cô cũng sẽ tin thôi."]]
+				elif "hong" in aboard:
+					script_lines = [["Victoria","Tôi có thể hỏi về vết máu trên tay áo cô không?"],["Diệp Hồng","Không."],["Victoria","…Tôi đoán trước được câu trả lời ấy rồi."]]
+	for pair in script_lines:
+		await _speak(pair[0], pair[1])
+
 func _ride_line() -> String:
 	if stop == 0:
 		return "Tàu đang lao đi trong đêm. Trong toa chỉ có một mình bạn."
 	if aboard.is_empty():
 		return "Tàu lại chạy tiếp. Toa tàu vẫn trống trơn, chỉ có tiếng bánh sắt."
+	if aboard[-1] == "yuki":
+		return "Tàu lại chạy tiếp. Yuki nhìn ra cửa sổ, ôm túi bánh vào lòng."
 	if aboard[-1] == "dao":
 		return "Tàu lại chạy tiếp. Thanh Dao đứng lặng dưới ánh đèn, tay vẫn cầm kiếm."
 	if aboard[-1] == "hong":
 		return "Tàu lại chạy tiếp. Diệp Hồng khoanh tay, lặng lẽ nhìn ra màn đêm."
 	if aboard[-1] == "victoria":
-		return "Tàu lại chạy tiếp. Victoria tựa bên cửa sổ nghỉ ngơi, chiếc kính lúp vẫn cầm trên tay."
+		return "Tàu lại chạy tiếp. Victoria mở cuốn sổ nhỏ, ghi vội vài dòng."
 	if aboard[-1] == "tuyet":
 		return "Tàu lại chạy tiếp. Mộ Dung Tuyết ôm đàn đứng bên cửa sổ, khẽ nhìn về phía đường ray."
 	return "Tàu lại chạy tiếp. %s đứng lặng dưới ánh đèn, khẽ gật đầu chào bạn." % GameData.REAL_NAMES[aboard[-1]]
@@ -220,6 +263,8 @@ func _clear_girls() -> void:
 # --- Quan sát và quyết định ----------------------------------------------
 
 func _begin_observe() -> void:
+	mask_reply = -1
+	extra_question = false
 	phase = "observe"
 	stare = 0.0
 	stare_line = 0
@@ -294,6 +339,7 @@ func _pick(g: Girl) -> void:
 ## Khi nói chuyện thì chuyển sang khung cận
 func _talk() -> void:
 	var g := picked
+	extra_question = false
 	var t: Dictionary = GameData.DIALOGS[g.id][g.turn]
 	talk_id += 1
 	var mine := talk_id
@@ -308,22 +354,37 @@ func _talk() -> void:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
-	if t.has("ask"):
-		hud.say("Bạn", "“%s”" % t.ask)
-		await get_tree().create_timer(1.3).timeout
+	if t.has("whistle"):
+		sounds.whistle.play()
+		g.hear_whistle()
+		await _wait(0.85)
 		if mine != talk_id:
 			return
-		if t.has("whistle"):
-			sounds.whistle.play()
-			g.hear_whistle()
-			await get_tree().create_timer(1.3).timeout
-			if mine != talk_id:
-				return
+	if t.has("ask"):
+		hud.say("Bạn", "“%s”" % t.ask)
+		await _wait(2.0)
+		if mine != talk_id:
+			return
 	hud.say(GameData.NAMES[g.id], "“%s”" % t.line)
 	hud.show_answers(t.choices)
 
 func _answer(i: int) -> void:
 	var g := picked
+	if extra_question:
+		extra_question = false
+		talk_id += 1
+		hud.answers.visible = false
+		var follow := [["Evelyn", "Có thể nói như vậy. Cô ấy dành khá nhiều thời gian để tìm hiểu về tôi."], ["Victoria", "Ừm. Tôi còn vài câu hỏi mà cô ấy chưa chịu trả lời."], ["Evelyn", "Chỉ là một chút hiểu lầm thôi. Phải không, Victoria?"]]
+		hud.say(follow[i][0], "“%s”" % follow[i][1])
+		hud.buttons.talk.visible = true
+		hud.buttons.wide.visible = true
+		var current := talk_id
+		await _wait(4.2)
+		if current == talk_id and phase == "observe":
+			hud.say("Victoria", "“Anh nên cân nhắc thật kỹ trước khi mở cửa.”")
+		return
+	if g.id == "kuchi" and g.turn == 2:
+		mask_reply = i
 	var list: Array = GameData.DIALOGS[g.id]
 	var c: Array = list[g.turn].choices[i]
 	hud.answers.visible = false
@@ -359,11 +420,27 @@ func _closing(g: Girl) -> void:
 	talk_id += 1
 	var mine := talk_id
 	await get_tree().create_timer(4.2).timeout
+	if mine != talk_id or not is_instance_valid(g):
+		return
+	if g.id == "evelyn" and "victoria" in aboard:
+		for pair in [["Victoria","Đã lâu không gặp, Evelyn."],["Evelyn","Ồ… Victoria. Cô vẫn thích xuất hiện vào những lúc không thích hợp nhỉ?"],["Victoria","Còn cô vẫn thích đi dạo vào những đêm có sương mù."],["Evelyn","Một sở thích vô hại thôi mà."],["Victoria","Tôi cũng mong là vậy."]]:
+			if mine != talk_id or phase != "observe":
+				return
+			await _speak(pair[0], pair[1])
+		if mine == talk_id and phase == "observe":
+			extra_question = true
+			hud.show_answers([["Hai người quen nhau sao?"],["Victoria, cô đang tìm người này à?"],["Giữa hai người đã xảy ra chuyện gì?"]])
+		return
+	if g.id == "kuchi" and mine == talk_id:
+		hud.say("Manh mối", GameData.DIALOGS.kuchi[2].clue)
+		await _wait(3.4)
+	if mine != talk_id or not is_instance_valid(g):
+		return
 	for l in GameData.CLOSING[g.id]:
 		if mine != talk_id:
 			return
 		hud.say(GameData.NAMES[g.id], "“%s”" % l)
-		await get_tree().create_timer(2.0).timeout
+		await _wait(1.4 + l.length() * 0.04)
 
 func _open(list: Array) -> void:
 	talk_id += 1
@@ -386,6 +463,9 @@ func _open(list: Array) -> void:
 			await _eve_aboard(g)
 			return
 		if g.is_monster:
+			if GameData.STORY_OPEN.has(g.id):
+				for line in GameData.STORY_OPEN[g.id]:
+					await _speak(GameData.NAMES[g.id], line)
 			await _attack(g)
 			return
 		await _board(g)
@@ -406,7 +486,9 @@ func _kuchi_aboard(g: Girl) -> void:
 	var k: Girl = await _step_inside(g)
 	await create_tween().tween_property(ride, "near", 1.0, 2.6).set_trans(Tween.TRANS_SINE).finished
 	var who: String = GameData.NAMES[g.id]
-	var lines: Array = GameData.KUCHI_ABOARD
+	var lines: Array = GameData.KUCHI_ABOARD.duplicate()
+	if mask_reply >= 0:
+		lines[1] = ["Lúc nãy anh nói tôi đẹp… Anh vẫn nghĩ vậy chứ?", "Anh muốn biết tại sao tôi luôn hỏi như vậy phải không?", "Tôi đã hứa sẽ cho anh xem rồi nhỉ?"][mask_reply]
 	hud.say(who, "“%s”" % lines[0])
 	await _wait(2.8)
 	hud.say(who, "“%s”" % lines[1])
@@ -507,10 +589,10 @@ func _board(g: Girl) -> void:
 		g.express("smile")
 	for i in lines.size():
 		if i > 0:
-			await _wait(2.6)
+			await _wait(3.2)
 		hud.say(GameData.REAL_NAMES[g.id], "“%s”" % lines[i])
-	if g.id in ["hong", "tuyet", "victoria"]:
-		await _wait(1.6)
+	if g.id in ["hong", "tuyet", "victoria", "yuki"]:
+		await _wait(2.4)
 	if g.id == "dao":
 		g.smile(0.4)
 		await _wait(2.6)
@@ -547,6 +629,8 @@ func _leave() -> void:
 				return
 			if g.is_monster:
 				monsters += 1
+				if GameData.STORY_REFUSE.has(g.id):
+					await _speak(GameData.NAMES[g.id], GameData.STORY_REFUSE[g.id])
 				if g.id == "bach":
 					_bach_shows(g)
 				else:
@@ -689,7 +773,7 @@ func _attack(g: Girl) -> void:
 
 ## Diệp Hồng đứng dậy, rút kiếm và chém tà linh bị thương
 func _hong_strikes(g: Girl) -> void:
-	hud.say("", GameData.HONG_DRAWS)
+	hud.say("Thanh Dao", "“Diệp Hồng! Ngay bây giờ!”")
 	hud.cut_in(load("res://assets/characters/hong/slash.png"))
 	await _wait(1.7)
 	hud.say(GameData.NAMES.hong, "“%s”" % GameData.HONG_LINE)
@@ -905,8 +989,7 @@ func _eve_aboard(g: Girl) -> void:
 	sounds.heart.volume_db = -6
 	sounds.heart.play()
 	create_tween().tween_property(sounds.train, "volume_db", -22.0, 2.0)
-	await _speak(who, GameData.EVE_LAST)
-	hud.say("", "Đèn trong toa chớp tắt. Cô đứng dậy, tiến về phía bạn.")
+	hud.say("", "Đèn trong toa chớp tắt. Evelyn tiến lại gần.")
 	create_tween().tween_property(ride, "near", 1.25, 2.6).set_trans(Tween.TRANS_SINE)
 	for v in [0.75, 0.05, 0.85, 0.1, 0.6, 0.0, 0.9, 0.2]:
 		hud.flash.color = Color(0, 0, 0, v)
@@ -917,10 +1000,16 @@ func _eve_aboard(g: Girl) -> void:
 	for v in [0.3, 0.95, 0.15]:
 		hud.flash.color = Color(0.04, 0, 0.02, v)
 		await _wait(0.1)
+	await _speak(who, "Thật đáng tiếc…")
+	await _speak(who, GameData.EVE_LAST)
 	hud.say("", "Trong tay cô là một khẩu súng.")
 	await _wait(2.0)
 	if skill == "seal":
 		await _seal_fails(k)
+	if "victoria" in aboard:
+		await _speak("Victoria", "Cẩn thận!")
+	elif "yuki" in aboard:
+		await _speak("Yuki", "Anh ơi! Cẩn thận!")
 	sounds.heart.stop()
 	hud.box.visible = false
 	hud.flash.color = Color(0, 0, 0, 1)
@@ -969,6 +1058,9 @@ func _eve_blocked(k: Girl) -> void:
 ## Bị từ chối: cô ta mỉm cười, rồi lộ bộ mặt thật qua lớp kính
 func _eve_left(g: Girl) -> void:
 	g.express("smile")
+	await _speak("Evelyn", "Vậy sao… Thật đáng tiếc.")
+	await _speak("Evelyn", "Tôi còn muốn trò chuyện với anh thêm một chút nữa cơ.")
+	await _speak("Evelyn", "Chúc anh có một đêm bình an.")
 	hud.say("", "Evelyn khẽ mỉm cười, đưa tay vào trong áo.")
 	await _wait(2.6)
 	hud.say("", "Tàu rời ga. Qua lớp kính, bạn thấy khẩu súng trong tay cô. Bạn đã đúng.")
@@ -1014,7 +1106,7 @@ func _scare(g: Girl) -> void:
 		why[-1] = "\n" + why[-1]
 	var help := "\nLá bùa của Thanh Dao chỉ giữ được nó trong vài giây." if skill == "seal" else ""
 	if g.id == "hy":
-		help = "\nBạn đã trả lời sai cả 3 câu hỏi." + help
+		help = "\nBạn đã trả lời sai ít nhất 2 trong 3 câu hỏi." + help
 	if g.id == "evelyn":
 		hud.show_card("Bạn đã bị sát hại", "Evelyn không phải ma quỷ. Cô ta là một kẻ sát nhân.\nDấu hiệu: %s." % ", ".join(why), "Chơi lại ga này", 0.8)
 		return
