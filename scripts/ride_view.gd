@@ -47,10 +47,18 @@ const TUYET_SEATED := preload("res://assets/characters/tuyet/seated.webp")
 const TUYET_STANDING := preload("res://assets/characters/tuyet/idle.webp")
 # Tọa độ chân và chiều cao. Hai chỗ trên ghế trái có độ sâu khác nhau.
 const SEATS := {"yuki": Vector3(114, 616, 314), "tuyet": Vector3(275, 544, 266)}
-const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria_ride": 454.0, "amelia": 641.0}
+# Chừa lối giữa cho người soát vé. Hàng gần đứng thấp hơn trên mặt sàn.
+const STANDING := {
+	"amelia": Vector3(370, 580, 372),
+	"victoria_ride": Vector3(498, 536, 332),
+	"hong_ride": Vector3(900, 536, 332),
+	"dao": Vector3(1070, 580, 372),
+}
 const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
 const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
+const DOOR_CAPACITY := 5  # Hai vị trí phía trước, ba vị trí phía sau.
+var passenger_layer := Node2D.new()
 var world := Node2D.new()
 var picture := Sprite2D.new()
 var people: Array[Girl] = []
@@ -81,6 +89,7 @@ func _ready() -> void:
 	ritual_shade.size = SIZE
 	ritual_shade.visible = false
 	world.add_child(ritual_shade)
+	world.add_child(passenger_layer)
 	# Khóa hiệu ứng chuyển động vào ô kính, tránh phủ lên gỗ và ghế.
 	var mask := Image.create_empty(1344, 756, false, Image.FORMAT_L8)
 	mask.fill(Color.BLACK)
@@ -105,8 +114,13 @@ func _passenger_pose(g: Girl) -> void:
 		g.body.offset = Vector2(-632, -1668) if scene == "car" else Vector2(-678.72, -1758)
 		g.body.scale = Vector2.ONE * g.height / (1628.0 if scene == "car" else 1673.0)
 
+func _update_group_visibility() -> void:
+	# Giữ trạng thái riêng của từng người trong nghi thức và cảnh soát vé.
+	passenger_layer.visible = scene == "car" or people.size() <= DOOR_CAPACITY
+
 func show_scene(id: String) -> void:
 	scene = id
+	_update_group_visibility()
 	var s: Dictionary = SCENES[id]
 	picture.texture = CAR_U if id == "car" else load("res://assets/scenery/ride_%s.png" % id)
 	picture.scale = SIZE / picture.texture.get_size()
@@ -122,8 +136,9 @@ func add_passenger(id: String) -> void:
 	g.mirror.visible = false
 	g._set_param("wind", 0.25)
 	_passenger_pose(g)
-	world.add_child(g)
+	passenger_layer.add_child(g)
 	people.append(g)
+	_update_group_visibility()
 
 func welcome(id: String) -> Girl:
 	guest = Girl.new()
@@ -133,7 +148,7 @@ func welcome(id: String) -> Girl:
 		guest.smile(0.01)
 	guest._set_param("wind", 0.1)
 	guest.body.modulate = SCENES[scene].tint
-	near = 0.0
+	near = 1.0 if id == "eleanor" else 0.0
 	world.add_child(guest)
 	return guest
 
@@ -156,6 +171,7 @@ func clear_people() -> void:
 	for g in people:
 		g.queue_free()
 	people.clear()
+	_update_group_visibility()
 
 func _process(delta: float) -> void:
 	if not visible:
@@ -203,28 +219,18 @@ func _process(delta: float) -> void:
 			feet -= tall * 0.13
 		guest.scale = Vector2.ONE * tall / guest.height
 		guest.position = Vector2(672.0, feet)
+	if not passenger_layer.visible:
+		return
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
-			if SEATS.has(g.id):
-				var seat: Vector3 = SEATS[g.id]
-				g.position = Vector2(seat.x, seat.y)
-				g.scale = Vector2.ONE * seat.z / g.height
-			else:
-				g.position = Vector2(STANDING.get(g.id, 1150.0), 536.0)
-				g.scale = Vector2.ONE * 332.0 / g.height
+			var spot: Vector3 = SEATS.get(g.id, STANDING.get(g.id, Vector3(672, 536, 332)))
+			g.position = Vector2(spot.x, spot.y)
+			g.scale = Vector2.ONE * spot.z / g.height
 			g.rotation = 0.0
-			g.z_index = -1 if g.id != "yuki" else 0
+			g.z_index = 0 if spot.y > 550 else -1
 			continue
 		g.z_index = 0
-		if people.size() == 6:
-			# Sáu người đứng thành một hàng, không lặp vị trí của người thứ ba.
-			var row_height := minf(view.y * 0.76, view.x * 0.42)
-			var row_y := view.y * 0.17 + row_height
-			g.position = Vector2(left + view.x / s * (i + 0.5) / 6.0, (row_y - world.position.y) / s)
-			g.scale = Vector2.ONE * row_height / (s * g.height)
-			g.rotation = sin(time * 1.7 + i) * 0.006 * pace
-			continue
 		if i >= 2:
 			# Người thứ ba trở đi đứng lùi lại phía sau, hai bên cửa rồi tới giữa cửa
 			g.z_index = -1
