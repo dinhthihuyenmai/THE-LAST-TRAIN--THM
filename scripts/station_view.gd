@@ -19,6 +19,10 @@ var shake := 0.0
 var away := 0.0        # tàu đã rời ga bao xa khi nhìn lại qua cửa sổ
 var looking_back := false
 var _pics := {}
+var _outside := Sprite2D.new()
+var _frame := Sprite2D.new()
+var _glass := preload("res://assets/scenery/train_frame_clean.webp")
+var _rain_frame := preload("res://assets/scenery/train_frame.png")
 var _rain: ColorRect
 var _petals := CPUParticles2D.new()
 
@@ -49,6 +53,10 @@ func _ready() -> void:
 	_pics.london = _picture("res://assets/scenery/station_london.png")
 	_pics.london.scale = Vector2(0.78, 0.78)
 	_pics.london.position = Vector2(672 - 1450 * 0.78, FEET_Y - 910 * 0.78)
+	# Nền phụ phủ cả màn hình, kể cả lúc lùi máy nhìn lại ga.
+	_outside.modulate = Color(0.64, 0.64, 0.7)
+	_outside.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	root.add_child(_outside)
 	for p in _pics.values():
 		back.add_child(p)
 	_rain = _rain_sheet(0.22)
@@ -57,11 +65,17 @@ func _ready() -> void:
 	set_station("midnight")
 	front.add_child(door)
 	_build_door()
-	var frame := _picture("res://assets/scenery/train_frame.png")
-	frame.material = ShaderMaterial.new()
-	frame.material.shader = load("res://assets/shaders/wide.gdshader")
-	extend_sides(frame)
-	front.add_child(frame)
+	_frame.centered = false
+	_frame.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	front.add_child(_frame)
+	# Mép toa tối trên màn hình dài. Không soi gương cửa sổ và áp phích.
+	for x in [-SIZE.x, SIZE.x]:
+		var panel := ColorRect.new()
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.color = Color("100d10")
+		panel.size = SIZE
+		panel.position.x = x
+		front.add_child(panel)
 	for n in [back, actors, front]:
 		root.add_child(n)
 	visible = false
@@ -69,13 +83,6 @@ func _ready() -> void:
 ## Tỉ lệ để thấy trọn chiều cao ảnh; màn hình quá rộng thì mới cắt bớt trên dưới
 static func fit(view: Vector2) -> float:
 	return maxf(view.y / SIZE.y, view.x / (SIZE.x * 1.4))
-
-## Cho ảnh dài thêm hai bên, shader lo phần soi gương
-static func extend_sides(s: Sprite2D) -> void:
-	var t := s.texture.get_size()
-	s.region_enabled = true
-	s.region_rect = Rect2(-t.x * 0.25, 0, t.x * 1.5, t.y)
-	s.offset = Vector2(-t.x * 0.25, 0)
 
 func _picture(path: String) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -127,6 +134,14 @@ func move_door(open: bool) -> void:
 func set_station(id: String) -> void:
 	for k in _pics:
 		_pics[k].visible = k == id
+	var scene: Sprite2D = _pics[id]
+	_outside.texture = scene.texture
+	_outside.flip_h = scene.flip_h
+	_outside.self_modulate = scene.modulate
+	# Ga mưa đã vẽ sẵn hai ô kính. Ga khác nhìn xuyên ra đúng cảnh.
+	_frame.texture = _rain_frame if id == "midnight" else _glass
+	_frame.scale = SIZE / _frame.texture.get_size()
+	_fit_outside()
 	var rainy := id in ["midnight", "lantern"]
 	_petals.visible = not rainy and id != "london"
 	_rain.material.set_shader_parameter("strength", 0.22 if rainy else 0.09)
@@ -199,9 +214,15 @@ static func add_slash(on: Control, at: Vector2, k: float) -> void:
 func focus_on(g: Girl) -> void:
 	look = Vector2(g.position.x, FEET_Y - g.height)
 
+func _fit_outside() -> void:
+	var ratio := root.size / _outside.texture.get_size()
+	_outside.scale = Vector2.ONE * maxf(ratio.x, ratio.y) * 1.08
+	_outside.position = root.size * 0.5
+
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_fit_outside()
 	close = lerpf(close, target, 1.0 - exp(-delta * 4.0))
 	var k := smoothstep(0.0, 1.0, close)
 	var view := root.size
