@@ -35,6 +35,15 @@ func _run() -> void:
 			await game._leave()
 		else:
 			game._open([game.picked])
+			while game.ride.guest == null:
+				await process_frame
+			assert(game.ride.near == 1.0)
+			game.ride._process(0.0)
+			for person in game.ride.people:
+				assert(game.ride.guest.height * game.ride.guest.scale.y > person.height * person.scale.y)
+				if person.id in ["dao", "amelia"]:
+					assert(person.position.y > 536 and person.height * person.scale.y > 332)
+					assert(absf(person.position.x - game.ride.guest.position.x) > 250)
 			while game.phase != "quiz":
 				await process_frame
 			assert(game.hud.answers.visible and game.ride.guest._mood == "punch")

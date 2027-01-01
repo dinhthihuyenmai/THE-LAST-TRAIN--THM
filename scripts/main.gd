@@ -1230,7 +1230,7 @@ func _eleanor_aboard(g: Girl) -> void:
 		hud.saved.text = "Hành khách: %d" % (ride.people.size() - i - 1)
 		hud.say("", "Tách. %s biến mất." % GameData.REAL_NAMES[id])
 		await _wait(1.5)
-	await create_tween().tween_property(ride, "near", 1.0, 1.1).finished
+	await create_tween().tween_property(ride, "near", 1.10, 1.1).finished
 	if not aboard.is_empty():
 		await _speak("Eleanor", "Chỉ còn lại anh thôi.")
 		await _speak("Bạn", "Những người khác đâu rồi?")

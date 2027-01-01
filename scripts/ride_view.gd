@@ -47,7 +47,13 @@ const TUYET_SEATED := preload("res://assets/characters/tuyet/seated.webp")
 const TUYET_STANDING := preload("res://assets/characters/tuyet/idle.webp")
 # Tọa độ chân và chiều cao. Hai chỗ trên ghế trái có độ sâu khác nhau.
 const SEATS := {"yuki": Vector3(114, 616, 314), "tuyet": Vector3(275, 544, 266)}
-const STANDING := {"dao": 849.0, "hong_ride": 1020.0, "victoria_ride": 454.0, "amelia": 641.0}
+# Chừa lối giữa cho người soát vé. Hàng gần đứng thấp hơn trên mặt sàn.
+const STANDING := {
+	"amelia": Vector3(370, 580, 372),
+	"victoria_ride": Vector3(498, 536, 332),
+	"hong_ride": Vector3(900, 536, 332),
+	"dao": Vector3(1070, 580, 372),
+}
 const YUKI_SEATED := preload("res://assets/characters/yuki/seated.webp")
 const YUKI_STANDING := preload("res://assets/characters/yuki/idle.webp")
 var root := Control.new()
@@ -142,7 +148,7 @@ func welcome(id: String) -> Girl:
 		guest.smile(0.01)
 	guest._set_param("wind", 0.1)
 	guest.body.modulate = SCENES[scene].tint
-	near = 0.0
+	near = 1.0 if id == "eleanor" else 0.0
 	world.add_child(guest)
 	return guest
 
@@ -218,15 +224,11 @@ func _process(delta: float) -> void:
 	for i in people.size():
 		var g := people[i]
 		if scene == "car":
-			if SEATS.has(g.id):
-				var seat: Vector3 = SEATS[g.id]
-				g.position = Vector2(seat.x, seat.y)
-				g.scale = Vector2.ONE * seat.z / g.height
-			else:
-				g.position = Vector2(STANDING.get(g.id, 1150.0), 536.0)
-				g.scale = Vector2.ONE * 332.0 / g.height
+			var spot: Vector3 = SEATS.get(g.id, STANDING.get(g.id, Vector3(672, 536, 332)))
+			g.position = Vector2(spot.x, spot.y)
+			g.scale = Vector2.ONE * spot.z / g.height
 			g.rotation = 0.0
-			g.z_index = -1 if g.id != "yuki" else 0
+			g.z_index = 0 if spot.y > 550 else -1
 			continue
 		g.z_index = 0
 		if i >= 2:
