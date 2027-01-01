@@ -46,11 +46,14 @@ const CAR_U := preload("res://assets/scenery/car_u.webp")
 const TUYET_SEATED := preload("res://assets/characters/tuyet/seated.webp")
 const TUYET_STANDING := preload("res://assets/characters/tuyet/idle.webp")
 # Tọa độ chân và chiều cao. Hai chỗ trên ghế trái có độ sâu khác nhau.
-const SEATS := {"yuki": Vector3(114, 616, 314), "tuyet": Vector3(275, 544, 266)}
+const SEATS := {
+	"yuki": Vector3(114, 616, 314),
+	"tuyet": Vector3(275, 544, 266),
+	"victoria_ride": Vector3(515, 522, 248),
+}
 # Chừa lối giữa cho người soát vé. Hàng gần đứng thấp hơn trên mặt sàn.
 const STANDING := {
 	"amelia": Vector3(370, 580, 372),
-	"victoria_ride": Vector3(498, 536, 332),
 	"hong_ride": Vector3(900, 536, 332),
 	"dao": Vector3(1070, 580, 372),
 }
@@ -109,6 +112,13 @@ func _passenger_pose(g: Girl) -> void:
 		g.body.texture = preload("res://assets/characters/amelia/welcome.webp")
 	elif g.id == "yuki":
 		g.body.texture = YUKI_SEATED if scene == "car" else YUKI_STANDING
+	elif g.id == "victoria_ride":
+		var seated := scene == "car"
+		g.body.texture = preload("res://assets/characters/victoria/seated.webp") if seated else preload("res://assets/characters/victoria/ride.webp")
+		var feet := 1986.0 if seated else 1329.0
+		var top := 52.0 if seated else 20.0
+		g.body.offset = Vector2(-g.body.texture.get_width() * 0.505, -feet)
+		g.body.scale = Vector2.ONE * g.height / (feet - top)
 	elif g.id == "tuyet":
 		g.body.texture = TUYET_SEATED if scene == "car" else TUYET_STANDING
 		g.body.offset = Vector2(-632, -1668) if scene == "car" else Vector2(-678.72, -1758)
