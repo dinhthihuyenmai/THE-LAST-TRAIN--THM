@@ -7,6 +7,14 @@ const SIZE := Vector2(1344, 756)
 const HORIZON := 326.0  # đường chân trời trong ảnh toa tàu
 const NO_PANE := Vector4(-99, -99, -98, -98)
 const SCENES := {
+	"vietnam_night": {
+		"panes": [Vector4(-60, 189, 180, 532), Vector4(308, 95, 1016, 756), Vector4(1146, 189, 1410, 532), NO_PANE, NO_PANE, NO_PANE],
+		"poster": Vector4(1174, 160, 1304, 310), "night": 1.0, "car": 0.0, "tint": Color(0.76, 0.78, 0.86),
+	},
+	"vietnam_day": {
+		"panes": [Vector4(-60, 189, 180, 532), Vector4(308, 95, 1016, 756), Vector4(1146, 189, 1410, 532), NO_PANE, NO_PANE, NO_PANE],
+		"poster": Vector4(1174, 160, 1304, 310), "night": 0.0, "car": 0.0, "tint": Color(0.98, 0.96, 0.90),
+	},
 	"car": {
 		"panes": [NO_PANE, NO_PANE, NO_PANE, NO_PANE, NO_PANE, NO_PANE],
 		"poster": NO_PANE, "night": 1.0, "car": 1.0, "tint": Color(0.92, 0.84, 0.78),
@@ -53,6 +61,7 @@ const SEATS := {
 }
 # Chừa lối giữa cho người soát vé. Hàng gần đứng thấp hơn trên mặt sàn.
 const STANDING := {
+	"lien": Vector3(690, 590, 370),
 	"amelia": Vector3(370, 580, 372),
 	"hong_ride": Vector3(900, 536, 332),
 	"dao": Vector3(1070, 580, 372),
@@ -132,7 +141,11 @@ func show_scene(id: String) -> void:
 	scene = id
 	_update_group_visibility()
 	var s: Dictionary = SCENES[id]
-	picture.texture = CAR_U if id == "car" else load("res://assets/scenery/ride_%s.png" % id)
+	if id == "car":
+		picture.texture = CAR_U
+	else:
+		var ext := "webp" if id.begins_with("vietnam_") else "png"
+		picture.texture = load("res://assets/scenery/ride_%s.%s" % [id, ext])
 	picture.scale = SIZE / picture.texture.get_size()
 	for k in ["panes", "poster", "night", "car"]:
 		_mat.set_shader_parameter(k, s[k])
@@ -152,7 +165,7 @@ func add_passenger(id: String) -> void:
 
 func welcome(id: String) -> Girl:
 	guest = Girl.new()
-	guest.setup(id, id not in ["agnes", "eleanor"], [])
+	guest.setup(id, id not in ["agnes", "eleanor", "lien"], [])
 	guest.mirror.visible = false
 	if id == "kuchi":
 		guest.smile(0.01)

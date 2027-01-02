@@ -77,6 +77,9 @@ func _run() -> void:
 				assert(not person.visible)
 			game._on_action("answer%d" % choice)
 		while game.phase not in ["end", "over"]:
+			# Eleanor không còn là ga cuối: chặng Ngọc Liên luôn đến sau khi vượt qua cô.
+			if game.phase == "observe" and game.picked.id == "lien":
+				await game._leave()
 			await process_frame
 		if choice in [0, 1]:
 			assert(game.phase == "over" and game.ride.guest._mood == "bow")

@@ -410,7 +410,7 @@ func _talk() -> void:
 	g.raise_head()
 	if g.id in ["dao", "hong", "tuyet"]:
 		g.stop_smiling(0.15)
-	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes", "amelia", "eleanor"]:
+	if g.id in ["hy", "yuki", "evelyn", "victoria", "agnes", "amelia", "eleanor", "lien"]:
 		g.express(t.get("mood", ""))
 	if g.id == "kuchi":
 		g.smile(0.6)  # mắt thâm quầng suốt cuộc trò chuyện
@@ -757,7 +757,7 @@ func _board(g: Girl) -> void:
 	var lines: Array = GameData.BOARD_LINES[g.id]
 	if g.id == "hong":
 		g.stop_smiling()
-	if g.id in ["tuyet", "yuki"]:
+	if g.id in ["tuyet", "yuki", "lien"]:
 		g.express("")
 	if g.id == "amelia":
 		g.express("welcome")
@@ -767,7 +767,7 @@ func _board(g: Girl) -> void:
 		if i > 0:
 			await _wait(3.2)
 		hud.say(GameData.REAL_NAMES[g.id], "“%s”" % lines[i])
-	if g.id in ["hong", "tuyet", "victoria", "yuki", "amelia"]:
+	if g.id in ["hong", "tuyet", "victoria", "yuki", "amelia", "lien"]:
 		await _wait(2.4)
 	if g.id == "dao":
 		g.smile(0.4)
@@ -819,7 +819,7 @@ func _leave() -> void:
 					g.reveal()
 			else:
 				humans += 1
-				if g.id in ["tuyet", "yuki"]:
+				if g.id in ["tuyet", "yuki", "lien"]:
 					g.express("sad")
 				if g.id == "tuyet" and not sounds.zither.playing:
 					_play_zither(-9.0)
@@ -834,7 +834,7 @@ func _leave() -> void:
 	elif humans > 0:
 		msg = GameData.LEFT_LINES.get(girls[0].id, "Tàu rời ga. Cô gái òa khóc nhìn theo. Bạn đã bỏ lại %d người thật." % humans)
 	if monsters == 0 and humans > 0 and GameData.LEFT_SAYS.has(girls[0].id):
-		girls[0].express("")
+		girls[0].express("sad" if girls[0].id == "lien" else "")
 		for l in GameData.LEFT_SAYS[girls[0].id]:
 			hud.say(GameData.NAMES[girls[0].id], "“%s”" % l)
 			await _wait(maxf(3.0, 1.4 + l.length() * 0.04))
@@ -900,7 +900,16 @@ func _dawn() -> void:
 	create_tween().tween_property(sounds.ambient, "volume_db", -24.0, 2.0)
 	await get_tree().create_timer(0.5).timeout
 	await hud.fade(0.0, 2.0)
-	hud.say("", "Đêm đã qua. Những tia nắng đầu tiên lọt qua cửa kính." if ended_in != "dawn" else "Mưa đã tạnh. Những tia nắng đầu tiên lọt qua cửa kính.")
+	if ended_in == "vietnam_day":
+		hud.say("", "Bình minh trải dài trên cánh đồng, soi rọi những mái nhà bên sông. Chuyến tàu cuối cùng đã đưa bạn về.")
+		await _wait(2.5)
+		if "lien" in aboard:
+			hud.cut_in(preload("res://assets/characters/lien/idle.webp"), 0.55, 0.0)
+			await _speak("Ngọc Liên", "Trời sáng rồi… Anh nhìn kìa, những mái nhà bên kia sông.")
+			await _speak("Ngọc Liên", "Em nhận ra nơi này rồi. Cảm ơn anh vì đã cho em đi cùng.")
+			await hud.cut_out()
+	else:
+		hud.say("", "Đêm đã qua. Những tia nắng đầu tiên lọt qua cửa kính." if ended_in != "dawn" else "Mưa đã tạnh. Những tia nắng đầu tiên lọt qua cửa kính.")
 	await get_tree().create_timer(3.5).timeout
 	phase = "end"
 	hud.show_card("Trời sáng rồi", "Bạn đã sống sót qua đêm nay.\nĐã cứu: %d người.   Bỏ lại: %d người." % [aboard.size(), left_behind], "Đi chuyến nữa", 0.5, true)
@@ -1264,7 +1273,7 @@ func _eleanor_aboard(g: Girl) -> void:
 		var passenger := ride.people[i]
 		var id := aboard[i]
 		var first_in_full_car := i == 0 and aboard.size() == FULL_CAR
-		var portrait := load("res://assets/tickets/%s.webp" % id) as Texture2D
+		var portrait := load("res://assets/characters/lien/idle.webp" if id == "lien" else "res://assets/tickets/%s.webp" % id) as Texture2D
 		if not first_in_full_car:
 			hud.cut_in(portrait, 0.65, 0.0)
 		await _speak(GameData.REAL_NAMES[id], GameData.TICKET_LINES[id])

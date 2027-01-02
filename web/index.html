@@ -21,14 +21,14 @@ canvas{display:block;outline:none}
 </head>
 <body>
 <canvas id="canvas" tabindex="0">Trình duyệt này không hỗ trợ canvas.</canvas>
-<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Eleanor-07</p></div>
+<div id="load"><h1>The Last Train</h1><div id="bar"><i></i></div><p id="msg">Đang tải game… · Ngọc Liên</p></div>
 <script>window.EMBED={"index.wasm": "index_wasm.txt", "index.pck": "story_amelia_0.txt+story_amelia_1.txt+story_amelia_2.txt"}</script>
 <script>
 {
 // File lớn của game được nén và mã hóa base64: nhúng trong trang, hoặc để ở file .txt bên cạnh (EMBED).
 const EMBED = window.EMBED || null, real = window.fetch.bind(window);
 const unpack = async (id) => {
-  const s = atob(id.endsWith('.txt') ? (await Promise.all(id.split('+').map(async (u) => (await real(u, u.startsWith('story_eleanor_') ? {cache: 'no-cache'} : {})).text()))).join('') : document.getElementById(id).textContent), a = new Uint8Array(s.length);
+  const s = atob(id.endsWith('.txt') ? (await Promise.all(id.split('+').map(async (u) => (await real(u, (u.startsWith('story_eleanor_') || u.startsWith('story_lien_')) ? {cache: 'no-cache'} : {})).text()))).join('') : document.getElementById(id).textContent), a = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
   // Giải nén thẳng vào bộ nhớ: vài trình duyệt không tạo được Blob cỡ hàng chục MB
   const d = new DecompressionStream('gzip'), w = d.writable.getWriter();
@@ -85,8 +85,8 @@ window.fetch = async (u, o) => {
   const name = String(u.url || u).split('/').pop().split('?')[0];
   const type = name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream';
   if (name === 'index.pck' && EMBED && EMBED[name]) {
-    const [story, station, chats] = await Promise.all([unpack(EMBED[name]), unpack('story_eleanor_0.txt+story_eleanor_1.txt+story_eleanor_2.txt+story_eleanor_3.txt+story_eleanor_4.txt+story_eleanor_5.txt+story_eleanor_6.txt+story_eleanor_7.txt+story_eleanor_8.txt+story_eleanor_9.txt+story_eleanor_10.txt+story_eleanor_11.txt'), unpack('story_chats_0.txt+story_chats_1.txt+story_chats_2.txt+story_chats_3.txt+story_chats_4.txt')]);
-    const data = mergeStory(story, mergeStory(station, chats));
+    const [story, station, chats, lien] = await Promise.all([unpack(EMBED[name]), unpack('story_eleanor_0.txt+story_eleanor_1.txt+story_eleanor_2.txt+story_eleanor_3.txt+story_eleanor_4.txt+story_eleanor_5.txt+story_eleanor_6.txt+story_eleanor_7.txt+story_eleanor_8.txt+story_eleanor_9.txt+story_eleanor_10.txt+story_eleanor_11.txt'), unpack('story_chats_0.txt+story_chats_1.txt+story_chats_2.txt+story_chats_3.txt+story_chats_4.txt'), unpack('story_lien_0.txt+story_lien_1.txt')]);
+    const data = mergeStory(mergeStory(story, mergeStory(station, chats)), lien);
     return new Response(data, {headers: {'Content-Type': type, 'Content-Length': String(data.byteLength)}});
   }
   if (EMBED && EMBED[name]) return new Response(await unpack(EMBED[name]), {headers: {'Content-Type': type}});

@@ -47,9 +47,14 @@ const STOPS := [
 	{"girls": ["eleanor"], "min_monsters": 0, "max_monsters": 0, "clues": 0,
 		"station": "sunset", "name": "Ga Hoàng Hôn", "night": "europe_night", "dawn": "europe_day",
 		"night_line": "Đã gần sáng, vậy mà bên kia đường ray, mặt trời đang lặn."},
+	# Chặng cuối: Ngọc Liên, linh hồn thiện ý. Sau Eleanor, trở về miền quê Việt Nam.
+	{"girls": ["lien"], "min_monsters": 0, "max_monsters": 0, "clues": 0,
+		"station": "vietnam", "name": "Ga Đồi Thông", "night": "vietnam_night", "dawn": "vietnam_day",
+		"night_line": "Ngoài cửa kính, những cánh đồng và mái nhà thân thuộc hiện ra dưới ánh trăng. Hình như chúng ta sắp về đến nhà."},
 ]
 
 const TICKET_LINES := {
+	"lien": "Chiếc vé này… có đưa em về nhà không ạ?",
 	"yuki": "Ơ… Nhưng em đâu có được phát vé?",
 	"dao": "Khoan đã… Cô ta không phải tà linh. Nhưng tại sao…",
 	"hong": "Bỏ thứ đó xuống!",
@@ -64,6 +69,7 @@ const HANDOVER := [
 ]
 
 const NAMES := {
+	"lien": "Ngọc Liên",
 	"eleanor": "Eleanor",
 	"amelia": "Amelia Everly",
 	"agnes": "Sister Agnes",
@@ -80,7 +86,7 @@ const NAMES := {
 }
 
 ## Tên thật chỉ hiện sau khi đã biết cô ấy là ai
-const REAL_NAMES := {"eleanor": "Eleanor", "amelia": "Amelia Everly", "agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
+const REAL_NAMES := {"lien": "Ngọc Liên", "eleanor": "Eleanor", "amelia": "Amelia Everly", "agnes": "Sister Agnes", "yuki": "Yuki", "dao": "Thanh Dao", "shiro": "Sadako", "kuchi": "Kuchisake-onna", "bach": "Hồ ly tinh Bạch Linh", "hong": "Diệp Hồng", "hy": "Cô dâu ma Hỷ Nương", "tuyet": "Mộ Dung Tuyết", "victoria": "Victoria", "evelyn": "Evelyn"}
 
 ## shadow: không có bóng. wind: tóc không bay theo gió.
 ## whistle: không nghe thấy còi tàu. speech: lời nói mâu thuẫn.
@@ -111,6 +117,26 @@ const CLUE_TEXT := {
 ## clue: điều người chơi nhận ra sau câu trả lời (nếu có)
 ## line: câu cô ấy nói, choices: [câu người chơi chọn, câu cô ấy đáp, biểu cảm: true là ảnh "smile", hoặc tên ảnh]
 const DIALOGS := {
+	"lien": [
+		{"line": "Anh ơi, cho em hỏi chuyến tàu này có đi qua một làng nhỏ bên kia sông không ạ?", "mood": "",
+			"choices": [
+				["Em muốn về làng đó sao?", "Dạ, quê em ở đó. Em xa nhà cũng lâu rồi, muốn về thăm mẹ một chút.", ""],
+				["Sao em lại đi một mình vào giờ này?", "Em không muốn làm phiền ai nên định tự mình về. Không ngờ đường lại xa đến vậy.", ""],
+				["Em đã đợi tàu lâu chưa?", "Cũng khá lâu rồi ạ. Em cứ nghĩ đêm nay sẽ chẳng còn chuyến nào nữa.", ""]
+			]},
+		{"line": "May mà chiếc đèn vẫn còn sáng, nếu không em cũng chẳng biết phải đi về hướng nào.", "mood": "",
+			"choices": [
+				["Chiếc đèn hoa sen là của em sao?", "Dạ. Mẹ làm cho em đấy ạ. Tuy đã cũ nhưng em vẫn luôn giữ gìn cẩn thận.", ""],
+				["Em không thấy lạnh sao?", "Có lẽ vì đã đứng ngoài này lâu nên em quen rồi. Anh cũng nhớ giữ ấm nhé.", ""],
+				["Nhà em có còn xa không?", "Trước đây chỉ cần đi qua một cánh đồng rồi qua con sông nhỏ là đến. Nhưng lâu quá rồi, em không chắc đường còn như cũ.", "sad"]
+			]},
+		{"line": "Nếu trên tàu vẫn còn chỗ trống, anh cho em đi cùng một đoạn được không ạ?", "mood": "",
+			"choices": [
+				["Mẹ em vẫn đang đợi em sao?", "Em mong là vậy… Lần cuối gặp mẹ, em đã hứa sẽ sớm trở về.", "sad"],
+				["Em có nghe chuyện ma nữ áo trắng trên con đường này không?", "Dạ, em cũng từng nghe. Có lẽ người ta sợ vì không biết cô ấy muốn gì. Biết đâu cô ấy chỉ đang tìm đường về nhà thôi.", "sad"],
+				["Trên tàu có thể có những thứ rất nguy hiểm. Em vẫn muốn lên sao?", "Vậy ạ? Nếu mọi người gặp khó khăn, em cũng muốn góp chút sức mình. Em không muốn chỉ nhận sự giúp đỡ của người khác.", ""]
+			]}
+	],
 	"eleanor": [
 		{
 			"line": "Chậm mất ba phút rồi đấy… À, xin lỗi. Thói quen nghề nghiệp của tôi thôi.",
@@ -749,6 +775,7 @@ const DIALOGS := {
 }
 
 const ARRIVAL := {
+	"lien": "Dưới ánh trăng, một cô gái mặc áo dài trắng đứng bên đường đèo, hai tay nâng chiếc đèn hoa sen đang tỏa sáng.",
 	"eleanor": "Một cô gái mặc đồng phục đường sắt nhìn đồng hồ quả quýt rồi mỉm cười với bạn.",
 	"amelia": "Một cô gái áo trắng đứng cạnh bậc thềm. Ánh nến phản chiếu trên viên pha lê ở đầu trượng.",
 	"agnes": "Dưới ô cửa kính màu, một nữ tu đang chắp tay cầu nguyện. Chuỗi hạt khẽ chạm vào bìa sách.",
@@ -764,6 +791,7 @@ const ARRIVAL := {
 	"evelyn": "Một cô gái đội mũ nồi, mặc áo choàng đen, đứng chờ một mình trên sân ga vắng."
 }
 const CLOSING := {
+	"lien": ["Anh cho em đi cùng một đoạn được không ạ?"],
 	"eleanor": ["Chúng ta đã nói chuyện khá lâu rồi. Anh không định để đoàn tàu tiếp tục trễ giờ đấy chứ?"],
 	"yuki": [
 		"Anh cho em lên tàu được không? Mẹ em chắc đang lo lắm rồi."
@@ -828,6 +856,7 @@ const CHARM_GOT := "Bạn nhận được Hồng Hỷ, bùa hộ mệnh: tự đ
 const CHARM_USED := "Bùa Hồng Hỷ phát sáng, chặn đứng đòn chí mạng!"
 ## Câu nói khi được đón lên tàu, và cảnh hoặc câu nói khi bị bỏ lại
 const BOARD_LINES := {
+	"lien": ["Em cảm ơn anh nhiều lắm. Mong rằng chuyến đi của chúng ta sẽ bình an."],
 	"amelia": ["Cảm ơn anh. Nếu có chuyện gì cần giúp đỡ, cứ gọi tôi nhé."],
 	"yuki": [
 		"Em cảm ơn anh! May mà vẫn còn chuyến này."
@@ -846,8 +875,9 @@ const BOARD_LINES := {
 		"Đôi giày này thực sự không thích hợp để chạy khắp London."
 	]
 }
-const LEFT_LINES := {"amelia": "Amelia quay về phía nhà nguyện. Ánh pha lê khuất dần sau cánh cửa.", "victoria": "Victoria khép sổ, lùi lại dưới ánh đèn."}
+const LEFT_LINES := {"lien": "Ngọc Liên khẽ cúi đầu. Ánh đèn hoa sen nhỏ dần khi tàu rời đi.", "amelia": "Amelia quay về phía nhà nguyện. Ánh pha lê khuất dần sau cánh cửa.", "victoria": "Victoria khép sổ, lùi lại dưới ánh đèn."}
 const LEFT_SAYS := {
+	"lien": ["Dạ, em hiểu mà. Anh nhớ cẩn thận trên đường nhé."],
 	"amelia": ["Không sao đâu. Tôi sẽ quay lại nhà nguyện nghỉ tạm vậy. Chúc anh thượng lộ bình an."],
 	"yuki": [
 		"Vậy ạ… Không sao đâu. Để em gọi mẹ đến đón vậy."
